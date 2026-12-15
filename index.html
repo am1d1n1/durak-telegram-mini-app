@@ -184,6 +184,8 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
  #hand[data-count="7"] .card:first-child,#hand[data-count="8"] .card:first-child{margin-left:0}
  #hand .card:not(.sel):hover{transform:translateY(-12px) scale(1.035) rotate(0deg)}
 }
+#hand .card.fan-card{margin-left:var(--fan-gap);transform:rotate(var(--fan-angle)) translateY(var(--fan-y))}
+#hand .card.fan-card:not(.sel):hover{transform:translateY(-14px) scale(1.04) rotate(0deg);z-index:20}
 </style></head><body>
 <div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%">♠</span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55">♥</span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55">♦</span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s">♣</span>
 <h1>Дурак</h1><p class="sub">Карточный стол прямо в чате</p>
@@ -299,6 +301,8 @@ function renderGame(){const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.id
  $('#hand').innerHTML=hand.map(c=>{const k=key(c),ok=defMode?g.table.some(t=>!t.d&&beats(t.a,c,g.trump))||g.tr.includes(k):g.th.includes(k);
   return card(c,`${ok?'ok':'dim'} ${sel&&key(sel)===k?'sel':''}`,seen.h.has(k)?'':'nh')}).join('');
  $('#hand').dataset.count=hand.length;
+ const fanCards=[...$('#hand').querySelectorAll('.card')],fanWidth=parseFloat(getComputedStyle($('#hand')).getPropertyValue('--cw'))||70,fanSpace=Math.max(120,innerWidth-16),fanStep=fanCards.length>1?Math.max(6,Math.min(fanWidth*.5,(fanSpace-fanWidth)/(fanCards.length-1))):0,fanSpread=Math.min(34,Math.max(14,(fanCards.length-1)*4.5));
+ fanCards.forEach((el,i)=>{const mid=(fanCards.length-1)/2,offset=i-mid;el.classList.add('fan-card');el.style.setProperty('--fan-gap',i?`${fanStep-fanWidth}px`:'0px');el.style.setProperty('--fan-angle',`${fanCards.length>1?offset/(fanCards.length-1)*fanSpread:0}deg`);el.style.setProperty('--fan-y',`${Math.abs(offset)/(Math.max(1,fanCards.length-1))*12}px`)});
  seen={h:new Set(hand.map(key)),t:tk};
  const nm=id=>esc(P(id).name);let st='';
  const selectedTargets=sel?g.table.map((t,i)=>({t,i})).filter(x=>!x.t.d&&beats(x.t.a,sel,g.trump)):[];
