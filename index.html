@@ -302,7 +302,7 @@ function renderGame(){const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.id
   return card(c,`${ok?'ok':'dim'} ${sel&&key(sel)===k?'sel':''}`,seen.h.has(k)?'':'nh')}).join('');
  $('#hand').dataset.count=hand.length;
  show('game');
- const handEl=$('#hand'),fanCards=[...handEl.querySelectorAll('.card')],handWidth=handEl.clientWidth||innerWidth,fanWidth=fanCards[0]?.getBoundingClientRect().width||70,fanSpace=Math.max(120,handWidth-56),fanStep=fanCards.length>1?Math.max(4,Math.min(fanWidth*.5,(fanSpace-fanWidth)/(fanCards.length-1))):0,fanSpread=Math.min(22,Math.max(9,(fanCards.length-1)*2.8)),fanRaw=fanWidth+Math.max(0,fanCards.length-1)*fanStep,fanScale=Math.min(1,Math.max(.78,(handWidth-28)/Math.max(1,fanRaw)));
+ const handEl=$('#hand'),fanCards=[...handEl.querySelectorAll('.card')],handWidth=handEl.clientWidth||innerWidth,fanWidth=fanCards[0]?.offsetWidth||70,fanSpace=Math.max(120,handWidth-56),fanStep=fanCards.length>1?Math.max(4,Math.min(fanWidth*.5,(fanSpace-fanWidth)/(fanCards.length-1))):0,fanSpread=Math.min(22,Math.max(9,(fanCards.length-1)*2.8)),fanRaw=fanWidth+Math.max(0,fanCards.length-1)*fanStep,fanScale=Math.min(1,Math.max(.78,(handWidth-28)/Math.max(1,fanRaw)));
  fanCards.forEach((el,i)=>{const mid=(fanCards.length-1)/2,offset=i-mid;el.classList.add('fan-card');el.style.setProperty('--fan-gap',i?`${fanStep-fanWidth}px`:'0px');el.style.setProperty('--fan-angle',`${fanCards.length>1?offset/(fanCards.length-1)*fanSpread:0}deg`);el.style.setProperty('--fan-y',`${Math.abs(offset)/(Math.max(1,fanCards.length-1))*10}px`);el.style.setProperty('--fan-scale',fanScale)});
  seen={h:new Set(hand.map(key)),t:tk};
  const nm=id=>esc(P(id).name);let st='';
