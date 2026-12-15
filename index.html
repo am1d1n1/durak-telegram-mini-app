@@ -202,7 +202,7 @@ $('#inv').onclick=()=>{const link=`${S.base}?startapp=${room}`;
  if(tg)tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Сыграем в Дурака? 🃏'));
  else{navigator.clipboard?.writeText(link);toast('Ссылка скопирована')}};
 const suitNames=['spades','hearts','diamonds','clubs'],rankNames={11:'jack',12:'queen',13:'king',14:'ace'};
-const cardSrc=c=>`/assets/cards-webp/${suitNames[c.s]}-${rankNames[c.r]||c.r}-of-${suitNames[c.s]}.webp`;
+const cardSrc=c=>`/assets/cards/${suitNames[c.s]}-${rankNames[c.r]||c.r}-of-${suitNames[c.s]}.png`;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,EASE='cubic-bezier(.22,.8,.24,1)';
 const hash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
 const preloaded=new Set();
