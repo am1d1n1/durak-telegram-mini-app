@@ -186,6 +186,9 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 }
 #hand .card.fan-card{margin-left:var(--fan-gap);transform:rotate(var(--fan-angle)) translateY(var(--fan-y)) scale(var(--fan-scale,1))}
 #hand .card.fan-card:not(.sel):hover{transform:translateY(-14px) scale(calc(var(--fan-scale,1)*1.04)) rotate(0deg);z-index:20}
+#hand .card.fan-card{transition:none}
+#hand .card.fan-card.nh{animation:none}
+#hand .card.fan-card:not(.sel):hover{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
 @media(max-width:430px){#hand{display:block;position:relative}#hand .card.fan-card{position:absolute;bottom:4px;margin-left:0}}
 </style></head><body>
 <div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%">♠</span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55">♥</span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55">♦</span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s">♣</span>
