@@ -154,7 +154,7 @@ const beats=(a,d,t)=>d.s===a.s?d.r>a.r:d.s===t;
 let room=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('room')||localStorage.room||(localStorage.room=Math.random().toString(36).slice(2,10));
 let roomInputChanged=false;
 const gid=localStorage.gid||(localStorage.gid=Math.random().toString(36).slice(2,12));
-const myBack=()=>+localStorage.back||0,hap=()=>tgVersion>=6.1&&tg?.HapticFeedback?.impactOccurred('light');
+const myBack=()=>localStorage.back===undefined?5:+localStorage.back,hap=()=>tgVersion>=6.1&&tg?.HapticFeedback?.impactOccurred('light');
 const backend=new URLSearchParams(location.search).get('backend')||(location.hostname==='durak.clipoid.pp.ua'?'https://durak.clipoid.pp.ua':location.origin);
 let ws,S=null,previousGame=null,clearTimer=null,beatTimer=null,beatId=null,collectingUntil=0,sel=null,joined=false,seen={h:new Set(),t:new Set()},turnTimer=null,turnKey='',turnStarted=0;
 const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));

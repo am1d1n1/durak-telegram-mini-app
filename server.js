@@ -88,7 +88,7 @@ function botStep(R){const b=botOf(R),g=R.g;if(!b||!g||g.over||R.botTimer)return;
  },d==='easy'?900:d==='hard'?650:780)}
 
 function view(R,me){
- const v={base,me,room:R.id,lobby:{players:R.players.map(p=>({id:p.id,name:p.name,photo:p.photo||'',back:p.back||0,on:!!p.ws||!!p.bot,bot:!!p.bot})),host:R.host,botRoom:!!R.botRoom,cfg:R.cfg}};
+ const v={base,me,room:R.id,lobby:{players:R.players.map(p=>({id:p.id,name:p.name,photo:p.photo||'',back:p.back===undefined?5:p.back,on:!!p.ws||!!p.bot,bot:!!p.bot})),host:R.host,botRoom:!!R.botRoom,cfg:R.cfg}};
  const g=R.g;if(!g)return v;v.reaction=R.reaction||null;const hand=g.hands[me]||[];
  v.g={cfg:g.cfg,trump:g.trump,tc:g.deck.length?g.deck[0]:null,deck:g.deck.length,discard:g.discard,order:g.order,
   cnt:Object.fromEntries(g.order.map(i=>[i,g.hands[i].length])),out:g.out,att:g.att,def:g.def,table:g.table,
@@ -113,7 +113,7 @@ wss.on('connection',ws=>{let R,me;
    let p=R.players.find(x=>x.id===u.id);
    if(!p){const maxPlayers=R.botRoom?(R.cfg.deck===36?6:8):6;if(R.g||R.players.length>=maxPlayers||R.botRoom&&R.players.some(x=>!x.bot)){const e=R.g?'Игра уже идёт':'Стол полон';R=null;return err(e)}
     p={id:u.id,name:u.name,photo:u.photo||''};R.players.push(p)}
-   p.ws=ws;p.photo=u.photo||p.photo||'';p.back=+m.back||0;me=u.id;return push(R)}
+   p.ws=ws;p.photo=u.photo||p.photo||'';p.back=Number.isInteger(+m.back)&&+m.back>=0&&+m.back<=5?+m.back:5;me=u.id;return push(R)}
   if(!R)return;const g=R.g,p=R.players.find(x=>x.id===me);if(g?.finishing){push(R);return}
   const card=()=>g?.hands[me]?.find(x=>x.r===m.c?.r&&x.s===m.c?.s);
   const drop=k=>g.hands[me].splice(g.hands[me].indexOf(k),1);
