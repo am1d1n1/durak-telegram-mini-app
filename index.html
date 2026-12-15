@@ -186,6 +186,7 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 }
 #hand .card.fan-card{margin-left:var(--fan-gap);transform:rotate(var(--fan-angle)) translateY(var(--fan-y)) scale(var(--fan-scale,1))}
 #hand .card.fan-card:not(.sel):hover{transform:translateY(-14px) scale(calc(var(--fan-scale,1)*1.04)) rotate(0deg);z-index:20}
+@media(max-width:430px){#hand{display:block;position:relative}#hand .card.fan-card{position:absolute;bottom:4px;margin-left:0}}
 </style></head><body>
 <div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%">♠</span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55">♥</span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55">♦</span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s">♣</span>
 <h1>Дурак</h1><p class="sub">Карточный стол прямо в чате</p>
@@ -303,7 +304,8 @@ function renderGame(){const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.id
  $('#hand').dataset.count=hand.length;
  show('game');
  const handEl=$('#hand'),fanCards=[...handEl.querySelectorAll('.card')],handWidth=handEl.clientWidth||innerWidth,fanWidth=fanCards[0]?.offsetWidth||70,fanSpace=Math.max(120,handWidth-56),fanStep=fanCards.length>1?Math.max(4,Math.min(fanWidth*.5,(fanSpace-fanWidth)/(fanCards.length-1))):0,fanSpread=Math.min(22,Math.max(9,(fanCards.length-1)*2.8)),fanRaw=fanWidth+Math.max(0,fanCards.length-1)*fanStep,fanScale=Math.min(1,Math.max(.78,(handWidth-28)/Math.max(1,fanRaw)));
- fanCards.forEach((el,i)=>{const mid=(fanCards.length-1)/2,offset=i-mid;el.classList.add('fan-card');el.style.setProperty('--fan-gap',i?`${fanStep-fanWidth}px`:'0px');el.style.setProperty('--fan-angle',`${fanCards.length>1?offset/(fanCards.length-1)*fanSpread:0}deg`);el.style.setProperty('--fan-y',`${Math.abs(offset)/(Math.max(1,fanCards.length-1))*10}px`);el.style.setProperty('--fan-scale',fanScale)});
+ const mobileFan=matchMedia('(max-width:430px)').matches,visualW=fanWidth*fanScale,visualStep=fanStep*fanScale,visualRaw=visualW+Math.max(0,fanCards.length-1)*visualStep,visualStart=(handWidth-visualRaw)/2;
+ fanCards.forEach((el,i)=>{const mid=(fanCards.length-1)/2,offset=i-mid;el.classList.add('fan-card');el.style.setProperty('--fan-gap',i?`${fanStep-fanWidth}px`:'0px');el.style.setProperty('--fan-angle',`${fanCards.length>1?offset/(fanCards.length-1)*fanSpread:0}deg`);el.style.setProperty('--fan-y',`${Math.abs(offset)/(Math.max(1,fanCards.length-1))*10}px`);el.style.setProperty('--fan-scale',fanScale);if(mobileFan){el.style.left=`${visualStart+(visualW-fanWidth)/2+i*visualStep}px`;el.style.bottom='4px'}});
  seen={h:new Set(hand.map(key)),t:tk};
  const nm=id=>esc(P(id).name);let st='';
  const selectedTargets=sel?g.table.map((t,i)=>({t,i})).filter(x=>!x.t.d&&beats(x.t.a,sel,g.trump)):[];
