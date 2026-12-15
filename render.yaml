@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: durak-telegram-mini-app
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: BOT_USERNAME
+        value: ViceCityBankSupportBot
+      - key: APP_SHORT
+        value: durak
+      - key: ALLOW_GUEST
+        value: "1"
+      - key: WEBAPP_URL
+        sync: false

@@ -1,0 +1,152 @@
+import http from 'http';import fs from 'fs';import crypto from 'crypto';import path from 'path';
+import {fileURLToPath} from 'url';import {WebSocketServer} from 'ws';import {Bot,InlineKeyboard} from 'grammy';
+const E=process.env,dir=path.dirname(fileURLToPath(import.meta.url));
+const base=E.APP_SHORT?`https://t.me/${E.BOT_USERNAME}/${E.APP_SHORT}`:`https://t.me/${E.BOT_USERNAME}`;
+const assetsDir=path.join(dir,'assets');
+const srv=http.createServer((q,r)=>{const u=new URL(q.url||'/',`http://${q.headers.host||'localhost'}`).pathname;const rel=decodeURIComponent(u).replace(/^\/+/,''),file=path.resolve(dir,rel);if(rel.startsWith('assets/')&&file.startsWith(assetsDir)){const ext=path.extname(file).toLowerCase(),type={'.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp'}[ext]||'application/octet-stream';fs.readFile(file,(e,data)=>{if(e){r.writeHead(404);return r.end('Not found')}r.writeHead(200,{'content-type':type,'cache-control':'public,max-age=604800'});r.end(data)})}else{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(fs.readFileSync(path.join(dir,'index.html')))}});
+const wss=new WebSocketServer({server:srv}),rooms=new Map();
+srv.listen(E.PORT||3000,()=>console.log('http://localhost:'+(E.PORT||3000)));
+
+function auth(d){try{const p=new URLSearchParams(d),h=p.get('hash');p.delete('hash');
+ const s=[...p].map(([k,v])=>`${k}=${v}`).sort().join('\n');
+ const key=crypto.createHmac('sha256','WebAppData').update(E.BOT_TOKEN).digest();
+ if(crypto.createHmac('sha256',key).update(s).digest('hex')!==h)return null;
+ const u=JSON.parse(p.get('user'));return{id:'t'+u.id,name:u.first_name,photo:u.photo_url||''}}catch{return null}}
+
+// ---------- игровая логика ----------
+const key=k=>k.r+'-'+k.s;
+const mk=n=>{const d=[];for(let s=0;s<4;s++)for(let r=n===36?6:2;r<15;r++)d.push({r,s});return d};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const nextOf=(g,id)=>{const n=g.order.length,i=g.order.indexOf(id);for(let k=1;k<=n;k++){const x=g.order[(i+k)%n];if(!g.out.includes(x))return x}};
+const ranks=g=>new Set(g.table.flatMap(t=>t.d?[t.a.r,t.d.r]:[t.a.r]));
+const beats=(a,d,t)=>d.s===a.s?d.r>a.r:d.s===t;
+function canAdd(g,id,k){
+ if(g.over||g.finishing||g.out.includes(id)||id===g.def)return false;
+ if(!g.table.length)return id===g.att;
+ if(g.table.length>=g.limit)return false;
+ if(g.cfg.thr==='nb'&&id!==g.att&&id!==nextOf(g,g.def))return false;
+ return ranks(g).has(k.r)}
+function trOK(g,k){const nd=nextOf(g,g.def);
+ return g.cfg.tr&&!g.taking&&g.table.length>0&&g.table.every(t=>!t.d&&t.a.r===k.r)&&nd!==g.def&&g.hands[nd].length>g.table.length}
+const isDone=(g,id)=>g.passed.includes(id)||!g.hands[id].some(k=>canAdd(g,id,k));
+function newRound(g){g.def=nextOf(g,g.att);g.table=[];g.passed=[];g.taking=false;g.limit=Math.min(6,g.hands[g.def].length)}
+function start(R){
+ const c=R.cfg,deck=shuffle(mk(c.deck)),order=shuffle(R.players.map(p=>p.id)),hands={};
+ order.forEach(i=>hands[i]=[]);
+ for(let i=0;i<6;i++)order.forEach(id=>hands[id].push(deck.pop()));
+ const trump=(deck[0]||hands[order[0]][0]).s;let att=order[Math.random()*order.length|0],best=99;
+ order.forEach(id=>hands[id].forEach(k=>{if(k.s===trump&&k.r<best){best=k.r;att=id}}));
+ const g=R.g={cfg:{...c},deck,trump,hands,order,out:[],att,def:null,table:[],passed:[],taking:false,over:false,loser:null,discard:0,limit:6};
+ newRound(g)}
+function endRound(R,took){
+ const g=R.g,d=g.def;
+ if(took)g.table.forEach(t=>{g.hands[d].push(t.a);t.d&&g.hands[d].push(t.d)});else g.discard+=g.table.length*2;
+ const i0=g.order.indexOf(g.att),n=g.order.length;
+ const seq=g.order.map((_,k)=>g.order[(i0+k)%n]).filter(x=>x!==d);seq.push(d);
+ seq.forEach(id=>{if(g.out.includes(id))return;while(g.hands[id].length<6&&g.deck.length)g.hands[id].push(g.deck.pop())});
+ if(!g.deck.length)g.order.forEach(id=>{if(!g.out.includes(id)&&!g.hands[id].length)g.out.push(id)});
+ const left=g.order.filter(id=>!g.out.includes(id));
+ if(left.length<=1){g.over=true;g.loser=left[0]||null;g.table=[];return}
+ g.att=(took||g.out.includes(d))?nextOf(g,d):d;newRound(g)}
+function check(R){
+ const g=R.g;if(!g.table.length)return;
+ if(g.finishing)return;
+ const und=g.table.filter(t=>!t.d).length;
+ if(und){clearTimeout(R.passTimer);R.passTimer=null}
+ const eligible=g.order.filter(id=>!g.out.includes(id)&&id!==g.def);
+ const canMove=id=>(g.hands[id]||[]).some(k=>canAdd(g,id,k));
+ const done=eligible.every(id=>g.passed.includes(id)||!canMove(id));
+ const finish=(delay,noMoves=false)=>{if(g.finishing)return;clearTimeout(R.takeTimer);clearTimeout(R.passTimer);R.takeTimer=null;R.passTimer=null;g.finishing=true;push(R);R.finishTimer=setTimeout(()=>{if(R.g===g){g.finishing=false;endRound(R,g.taking);push(R);botStep(R)}},delay)};
+ if(g.taking){
+  if(done)finish(eligible.length&&!eligible.some(canMove)?3000:2000,true);
+  else if(!R.takeTimer)R.takeTimer=setTimeout(()=>{if(R.g===g&&!g.finishing){g.passed=[...new Set([...g.passed,...eligible])];check(R)}},30000);
+ }else if(!und){
+  if(done)finish(2000);
+  else if(!R.passTimer)R.passTimer=setTimeout(()=>{if(R.g===g&&!g.finishing){g.passed=[...new Set([...g.passed,...eligible])];check(R)}},30000);
+ }
+}
+
+const botNames=['Коля Козырь','Валера Бито','Гена Подкидной','Лёша Туз','Саня Рубашка','Дядя Козырь','Профессор Пас','Шулер','Карточный Кот','Мистер Отбой','Лорд Валет','Капитан Козырь','Вжух','Ботяра','Дон Карточный','Случайный Тип'];
+const botOf=R=>{const g=R.g;if(!g)return null;const und=g.table.some(t=>!t.d),eligible=R.players.filter(p=>p.bot&&!g.out.includes(p.id)&&!g.passed.includes(p.id));
+ return eligible.find(p=>!g.taking&&p.id===g.def&&und)||eligible.find(p=>p.id===g.att)||eligible.find(p=>p.id!==g.def)};
+const botPick=(cards,g,diff,defense=false)=>{if(!cards.length)return null;if(diff==='easy')return cards[Math.random()*cards.length|0];
+ return [...cards].sort((a,b)=>{const at=a.s===g.trump,bt=b.s===g.trump;return defense?(at-bt||a.r-b.r):(at-bt||b.r-a.r)})[0]};
+function botStep(R){const b=botOf(R),g=R.g;if(!b||!g||g.over||R.botTimer)return;const d=b.diff||'normal';
+ R.botTimer=setTimeout(()=>{R.botTimer=null;const hand=g.hands[b.id]||[],und=g.table.filter(t=>!t.d);
+  if(g.def===b.id&&!g.taking){
+   if(R.cfg.tr){const tr=hand.filter(k=>trOK(g,k));if(d==='hard'&&tr.length){const k=botPick(tr,g,d);const nd=nextOf(g,b.id);if(k&&nd&&g.hands[nd].length>g.table.length){hand.splice(hand.indexOf(k),1);g.table.push({a:k});g.att=b.id;g.def=nd;g.passed=[];g.limit=Math.min(6,g.hands[nd].length);push(R);return botStep(R)}}}
+   if(und.length){const target=und[0].a,cards=hand.filter(k=>beats(target,k,g.trump));const k=botPick(cards,g,d,true);
+    if(k){hand.splice(hand.indexOf(k),1);und[0].d=k;check(R)}else{g.taking=true;check(R)}}
+  }else if(g.att===b.id){
+   const cards=hand.filter(k=>canAdd(g,b.id,k));const k=botPick(cards,g,d);
+   if(k){hand.splice(hand.indexOf(k),1);g.table.push({a:k});check(R)}else if(g.table.length){g.passed.push(b.id);check(R)}
+  }else if(g.table.length&&!g.passed.includes(b.id)){
+   const cards=hand.filter(k=>canAdd(g,b.id,k));const k=botPick(cards,g,d);
+   if(k){hand.splice(hand.indexOf(k),1);g.table.push({a:k});check(R)}else{g.passed.push(b.id);check(R)}
+  }
+  push(R);botStep(R)
+ },d==='easy'?900:d==='hard'?650:780)}
+
+function view(R,me){
+ const v={base,me,room:R.id,lobby:{players:R.players.map(p=>({id:p.id,name:p.name,photo:p.photo||'',back:p.back||0,on:!!p.ws||!!p.bot,bot:!!p.bot})),host:R.host,botRoom:!!R.botRoom,cfg:R.cfg}};
+ const g=R.g;if(!g)return v;const hand=g.hands[me]||[];
+ v.g={cfg:g.cfg,trump:g.trump,tc:g.deck.length?g.deck[0]:null,deck:g.deck.length,discard:g.discard,order:g.order,
+  cnt:Object.fromEntries(g.order.map(i=>[i,g.hands[i].length])),out:g.out,att:g.att,def:g.def,table:g.table,
+  taking:g.taking,finishing:!!g.finishing,passed:g.passed,over:g.over,loser:g.loser,hand,
+  th:hand.filter(k=>canAdd(g,me,k)).map(key),tr:me===g.def?hand.filter(k=>trOK(g,k)).map(key):[]};
+ return v}
+const push=R=>R.players.forEach(p=>p.ws&&p.ws.readyState===1&&p.ws.send(JSON.stringify(view(R,p.id))));
+
+wss.on('connection',ws=>{let R,me;
+ const err=e=>ws.send(JSON.stringify({err:e}));
+ ws.on('message',raw=>{let m;try{m=JSON.parse(raw)}catch{return}
+  if(m.t==='join'){
+   let u=m.initData&&E.BOT_TOKEN?auth(m.initData):null;
+   if(!u&&E.ALLOW_GUEST)u={id:'g'+String(m.gid).slice(0,20),name:String(m.name||'Гость').slice(0,20)};
+   if(!u)return err('Не удалось авторизоваться в Telegram');
+   const id=String(m.room||'x').replace(/[^\w-]/g,'').slice(0,40)||'x';
+   R=rooms.get(id);if(!R){R={id,players:[],host:u.id,cfg:{deck:[36,52].includes(+m.deck)?+m.deck:36,tr:false,thr:'all'},g:null,botRoom:!!m.bot,botDiff:['easy','normal','hard'].includes(m.diff)?m.diff:'normal'};rooms.set(id,R)}
+   if(m.bot&&!R.botRoom)return err('Комната уже создана без бота');
+   if(!!m.bot!==!!R.botRoom)return err(R.botRoom?'Это сохранённая bot-комната. Нажми «Продолжить игру».':'Это обычная комната без бота.');
+   if(R.botRoom&&(!R.host||String(R.host).startsWith('bot')))R.host=u.id;
+   if(R.botRoom&&!R.players.some(p=>p.bot)){R.players.push({id:'bot',name:R.botDiff==='easy'?'Бот · Легко':R.botDiff==='hard'?'Бот · Сложно':'Бот · Нормально',bot:true,diff:R.botDiff})}
+   let p=R.players.find(x=>x.id===u.id);
+   if(!p){const maxPlayers=R.botRoom?(R.cfg.deck===36?6:8):6;if(R.g||R.players.length>=maxPlayers||R.botRoom&&R.players.some(x=>!x.bot)){const e=R.g?'Игра уже идёт':'Стол полон';R=null;return err(e)}
+    p={id:u.id,name:u.name,photo:u.photo||''};R.players.push(p)}
+   p.ws=ws;p.photo=u.photo||p.photo||'';p.back=+m.back||0;me=u.id;return push(R)}
+  if(!R)return;const g=R.g,p=R.players.find(x=>x.id===me);if(g?.finishing){push(R);return}
+  const card=()=>g?.hands[me]?.find(x=>x.r===m.c?.r&&x.s===m.c?.s);
+  const drop=k=>g.hands[me].splice(g.hands[me].indexOf(k),1);
+  switch(m.t){
+   case'back':p.back=+m.b||0;break;
+   case'keep':R.keep=true;break;
+   case'cfg':if(!g&&me===R.host){if([36,52].includes(m.deck))R.cfg.deck=m.deck;
+     if(typeof m.tr==='boolean')R.cfg.tr=m.tr;if(['all','nb'].includes(m.thr))R.cfg.thr=m.thr}break;
+   case'addbot':if(!g&&R.botRoom&&me===R.host){const max=R.cfg.deck===36?6:8;if(R.players.length>=max)return err('Для этой колоды больше игроков добавить нельзя');const d=['easy','normal','hard'].includes(m.diff)?m.diff:'normal';const used=new Set(R.players.map(x=>x.name));const free=botNames.filter(n=>!used.has(n));const name=free[Math.random()*free.length|0]||`Бот ${R.players.filter(x=>x.bot).length+1}`;R.players.push({id:'bot-'+Math.random().toString(36).slice(2,9),name,bot:true,diff:d})}break;
+   case'removebot':if(!g&&R.botRoom&&me===R.host){const b=[...R.players].reverse().find(x=>x.bot);if(b)R.players=R.players.filter(x=>x!==b)}break;
+   case'start':if(!g&&me===R.host){const n=R.players.length;
+     if(n<2)return err('Нужно минимум 2 игрока');const max=R.botRoom?(R.cfg.deck===36?6:8):6;
+     if(n>max)return err(`Для этой колоды максимум ${max} игроков`);if(n*6>R.cfg.deck)return err('Слишком много игроков для этой колоды');start(R);botStep(R)}break;
+   case'again':if(g?.over){R.g=null;R.players=R.players.filter(x=>x.bot||x.ws)}break;
+   case'attack':{const k=card();if(k&&canAdd(g,me,k)){drop(k);g.table.push({a:k});check(R)}break}
+   case'defend':{const k=card(),t=g?.table[m.i];
+     if(k&&t&&!t.d&&me===g.def&&!g.taking&&beats(t.a,k,g.trump)){drop(k);t.d=k;check(R)}break}
+   case'transfer':{const k=card();if(k&&me===g.def&&trOK(g,k)){const nd=nextOf(g,me);drop(k);g.table.push({a:k});
+     g.att=me;g.def=nd;g.passed=[];g.limit=Math.min(6,g.hands[nd].length)}break}
+   case'take':if(g&&me===g.def&&!g.taking&&g.table.some(t=>!t.d)){g.taking=true;check(R)}break;
+   case'pass':if(g&&me!==g.def&&g.table.length&&!g.passed.includes(me)){g.passed.push(me);check(R)}break}
+  push(R);botStep(R)});
+ ws.on('close',()=>{if(!R)return;const p=R.players.find(x=>x.id===me);if(!p||p.ws!==ws)return;p.ws=null;
+  if(!R.g){R.players=R.players.filter(x=>x!==p);if(R.host===me)R.host=R.players.find(x=>!x.bot)?.id||R.players[0]?.id}
+  if(!R.players.some(x=>x.ws)){const r=R;setTimeout(()=>{if(!r.players.some(x=>x.ws))rooms.delete(r.id)},r.keep?86400000:600000)}
+  push(R)})});
+
+// ---------- бот ----------
+if(E.BOT_TOKEN){const bot=new Bot(E.BOT_TOKEN);
+ bot.command(['durak','start'],ctx=>{
+  const priv=ctx.chat.type==='private';
+  const kb=priv&&E.WEBAPP_URL?new InlineKeyboard().webApp('🃏 Играть',E.WEBAPP_URL)
+   :new InlineKeyboard().url('🃏 Открыть стол',`${base}?startapp=${ctx.chat.id}`);
+  return ctx.reply('🃏 Дурак! Жми кнопку — стол этого чата откроется поверх переписки.',{reply_markup:kb})});
+ if(E.WEBAPP_URL)bot.api.setChatMenuButton({menu_button:{type:'web_app',text:'Дурак',web_app:{url:E.WEBAPP_URL}}}).catch(()=>{});
+ bot.start()}

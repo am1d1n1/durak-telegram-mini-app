@@ -1,0 +1,5 @@
+# Local Netlify folder
+.netlify
+node_modules
+server-task.log
+.card-assets-cc0

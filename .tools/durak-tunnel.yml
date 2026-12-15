@@ -1,0 +1,7 @@
+tunnel: a62f29cb-46b4-4ed9-8f60-3a9d1227c64c
+credentials-file: C:\Users\Artem\.cloudflared\a62f29cb-46b4-4ed9-8f60-3a9d1227c64c.json
+
+ingress:
+  - hostname: durak.clipoid.pp.ua
+    service: http://127.0.0.1:3000
+  - service: http_status:404
