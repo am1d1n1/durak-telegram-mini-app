@@ -69,8 +69,8 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 @keyframes discardCards{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}62%{transform:translate(-18vw,6vh) rotate(-12deg) scale(.72);opacity:1}100%{transform:translate(-44vw,20vh) rotate(-28deg) scale(.34);opacity:0}}
 @keyframes tableCardIn{0%{transform:translate(0,-22vh) rotate(-18deg) scale(.66);opacity:0}65%{transform:translate(0,5px) rotate(4deg) scale(1.04);opacity:1}100%{transform:translate(0,0) rotate(0) scale(1);opacity:1}}
 #mid{position:relative}#table-hint{position:absolute;left:50%;top:8%;transform:translate(-50%,-8px);max-width:210px;padding:8px 12px;border-radius:12px;background:#031c13d9;color:#fff;text-align:center;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:6}#table-hint.on{opacity:1;transform:translate(-50%,0);animation:hintPulse 1.5s ease-in-out infinite}@keyframes hintPulse{50%{box-shadow:0 0 0 5px #f1c46a1c}}
-.pair{position:relative;width:calc(var(--cw)*1.92);height:calc(var(--cw)*1.98);overflow:visible}
-.pair .card{position:absolute;left:0;top:0;z-index:1}.pair .card.d{left:calc(var(--cw)*.76);top:calc(var(--cw)*.28);z-index:2;transform:rotate(8deg)}
+.pair{position:relative;display:flex;align-items:flex-start;gap:5px;width:calc(var(--cw)*2 + 5px);height:calc(var(--cw)*1.62);overflow:visible}
+.pair .card{position:relative;left:auto;top:auto;z-index:1}.pair .card.d{left:auto;top:calc(var(--cw)*.16);z-index:2;transform:rotate(6deg)}
 .pair.tgt .card{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}
 #action-panel{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 128px);width:min(190px,43vw);min-width:150px;padding:12px;border:1px solid #ffffff2b;border-radius:18px;background:#031c13aa;backdrop-filter:blur(12px);box-shadow:0 12px 30px #0004;transition:opacity .25s,transform .25s,background .25s;z-index:8}
 #action-panel.live{background:#0b402dcc;transform:translateY(-2px)}
