@@ -32,168 +32,96 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 .seg button{border:1px solid #ffffff44;background:#0000;color:#fff;border-radius:10px;padding:8px 10px;font:600 14px system-ui}
 .seg button.on{background:var(--gold);color:#3a2504;border-color:var(--gold)}
 /* карты */
-.card{width:var(--cw);height:calc(var(--cw)*1.42);border-radius:9px;background:linear-gradient(#fff,#f3ede0);color:#15151a;position:relative;flex:none;overflow:hidden;box-shadow:0 2px 6px #0007;transition:transform .18s,box-shadow .18s,filter .18s}
-.card.image-card{background:#fff;padding:0;overflow:hidden}.card.image-card .card-art{display:block;width:100%;height:100%;object-fit:fill}
-.card.red{color:#c8182a}
-.card b{position:absolute;left:5px;top:3px;font-size:calc(var(--cw)*.3);line-height:1}
-.card i{position:absolute;left:5px;top:calc(var(--cw)*.33);font-style:normal;font-size:calc(var(--cw)*.24);line-height:1}
-.card u{position:absolute;inset:0;padding-top:22%;display:grid;place-items:center;text-decoration:none;font-size:calc(var(--cw)*.6);opacity:.85}
-.face-art{position:absolute;inset:19% 15% 9%;border:1px solid #d8bd8f;border-radius:5px;background:#fff9e9;overflow:hidden;display:grid;place-items:center;color:#1d3f91}.face-art:before{content:'';position:absolute;width:42%;height:34%;top:25%;border-radius:50%;background:#ffd2ae;border:2px solid #9b5a42;box-shadow:0 -8px 0 1px #e4bd49}.face-art:after{content:'';position:absolute;width:68%;height:44%;bottom:-10%;border-radius:50% 50% 0 0;background:#b52c3a;border:2px solid #7b1d2b}.face-art .face-crown{position:absolute;z-index:2;top:5%;font-size:calc(var(--cw)*.25);color:#d59d22;text-shadow:0 1px #7a4f10}.face-art .face-suit{position:absolute;z-index:3;bottom:2%;font-size:calc(var(--cw)*.22);color:#c8182a}.face-art.face-q:after{background:#2b4c9c}.face-art.face-k:after{background:#d09c24}.face-art.face-k:before{box-shadow:0 -8px 0 1px #2d347d}.face-art.face-ace:before{display:none}.face-art.face-ace:after{display:none}.face-art.face-ace .ace-mark{font-size:calc(var(--cw)*.78);color:inherit;text-shadow:0 1px #0003}.face-art.face-ace .face-crown{font-size:calc(var(--cw)*.2);top:7%}
-.card.back{border:4px solid #fff}.card.back *{display:none}
-.b0{background:repeating-linear-gradient(45deg,#1c3f94 0 6px,#2f5fd0 6px 12px)}
-.b1{background:radial-gradient(circle,#ffe9a8 0 3px,transparent 4px) 0 0/13px 13px,#b3202e}
-.b2{background:repeating-linear-gradient(135deg,#111 0 5px,#c9a227 5px 7px);border-color:#c9a227!important}
-.b3{background:radial-gradient(circle,#43c07a 0 30%,#14532d 32%) 0 0/16px 16px}
-.b4{background:conic-gradient(from 45deg,#4c1d95,#c084fc,#4c1d95,#c084fc,#4c1d95)}
-.b5{background:linear-gradient(#22d3ee44 1px,#0000 1px) 0 0/10px 10px,linear-gradient(90deg,#22d3ee44 1px,#0000 1px) 0 0/10px 10px,#071a2b;border-color:#22d3ee!important}
+.card{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.045);position:relative;flex:none;perspective:700px}
+.card .cin{position:absolute;inset:0;transform-style:preserve-3d}
+.card .face,.card .bk{position:absolute;inset:0;border-radius:inherit;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.card .face{box-shadow:0 2px 6px #0007}
+.card .face img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none}
+.card .bk{transform:rotateY(180deg);border:3px solid #fff;border-radius:calc(var(--cw)*.09);box-shadow:0 2px 6px #0007}
+.card.back{border:0!important;border-radius:9px;box-shadow:0 3px 8px #0008;overflow:hidden}
+.card.back:before{position:absolute;inset:0;display:grid;place-items:center;font:900 calc(var(--cw)*.55)/1 Georgia,serif;opacity:.82;text-shadow:0 2px 3px #0008;pointer-events:none}
+.card.back:after{content:'';position:absolute;inset:7%;border-radius:6px;opacity:.42;pointer-events:none;background:repeating-linear-gradient(45deg,#fff0 0 7px,#fff3 7px 9px)}
+.b0{background:radial-gradient(circle at 50% 50%,#4f82ff 0 8%,transparent 9%),repeating-linear-gradient(45deg,#102b72 0 7px,#2454bd 7px 14px)}.b0:before{content:'✦';color:#d9e6ff}
+.b1{background:radial-gradient(circle,#ffd27b 0 2px,transparent 3px) 0 0/12px 12px,#8e1728}.b1:before{content:'♥';color:#ffd27b}
+.b2{background:repeating-linear-gradient(135deg,#111 0 6px,#a77b16 6px 9px),#111}.b2:before{content:'♜';color:#ffe08a}
+.b3{background:radial-gradient(circle at 25% 25%,#80e8a8 0 9%,transparent 10%) 0 0/18px 18px,#0d5137}.b3:before{content:'♣';color:#9bf0b9}
+.b4{background:conic-gradient(from 45deg,#32106d,#9d4edd,#4b1d95,#d08bff,#32106d)}.b4:before{content:'♦';color:#f0c9ff}
+.b5{background:linear-gradient(90deg,#1ee6d955 1px,transparent 1px) 0 0/12px 12px,linear-gradient(#1ee6d955 1px,transparent 1px) 0 0/12px 12px,#061d32}.b5:before{content:'★';color:#8bf5ff}
+.scr.on{animation:scrIn .3s ease both}@keyframes scrIn{from{opacity:0}}
 /* игра */
-#opps{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:84px}
-.opp{display:flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:12px;border:2px solid transparent;position:relative;font-size:13px}
-.opp.att{border-color:var(--gold)}.opp.def{border-color:#6cc4ff}
+#game{--tw:clamp(50px,15vw,70px);--cw:var(--tw);--hcw:clamp(70px,21vw,98px);padding-left:8px;padding-right:8px}
+#opps{flex:0 0 auto;display:flex;gap:7px;min-height:76px;padding:6px 1px 5px}
+#opps[data-count="1"]{justify-content:center}#opps[data-count="1"] .opp{flex:0 0 110px}
+.opp{flex:1 1 0;min-width:0;height:72px;padding:4px 1px 0;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
 .opp.out{opacity:.45}
-.opp.taking{border-color:#f1c46a;background:#f1c46a12}.take-note{display:inline-block;margin-left:5px;color:var(--gold);font-size:11px;font-weight:800;animation:takeNote .8s ease-in-out infinite alternate}@keyframes takeNote{from{transform:translateY(2px);opacity:.55}to{transform:translateY(-2px);opacity:1}}.beat-note{display:inline-block;margin-left:5px;color:var(--gold);font-size:11px;font-weight:800;animation:beatNote .55s ease-in-out infinite alternate}@keyframes beatNote{from{transform:scale(.94);opacity:.6}to{transform:scale(1.05);opacity:1}}
-.fan{display:flex;height:44px;--cw:30px}.fan .card{margin-left:-16px;border-width:2px}.fan .card:first-child{margin-left:0}
-.bdg{position:absolute;right:2px;top:2px;background:var(--gold);color:#3a2504;border-radius:10px;padding:0 6px;font-weight:800;font-size:12px}
-#mid{flex:1;display:flex;align-items:center;gap:10px;min-height:0}
-#deck{width:calc(var(--cw)*2.25);flex:none;position:relative;height:calc(var(--cw)*1.8);display:flex;align-items:center;justify-content:center;font-size:12px;text-align:center}
-#deck .card{position:absolute}#deck .stack{left:calc(var(--cw)*.08);top:0;z-index:3;transform:rotate(-6deg)}#deck .tc{left:calc(var(--cw)*.58);top:calc(var(--cw)*.08);transform:rotate(90deg);z-index:1}
-#deck .stack-count{display:flex!important;position:absolute;inset:0;align-items:center;justify-content:center;color:#fff;font:800 calc(var(--cw)*.3)/1 system-ui;text-shadow:0 2px 4px #000b;pointer-events:none}
-#deck .cnt{position:absolute;bottom:-14px;opacity:.8;white-space:nowrap}
-.ts{font-size:48px}
-#table{flex:1;display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-content:center}
-#table.taking .pair{animation:none;pointer-events:auto}
-#table.collecting .pair{animation:collectToHand 1.65s cubic-bezier(.16,.86,.24,1) both;pointer-events:none;will-change:transform,opacity}#table.collecting .pair:nth-child(2n){animation-delay:.1s}#table.collecting .pair:nth-child(3n){animation-delay:.2s}
-#table.discarding .pair{animation:discardCards 2.1s cubic-bezier(.18,.82,.25,1) both;pointer-events:none;will-change:transform,opacity}#table.discarding .pair:nth-child(2n){animation-delay:.14s}#table.discarding .pair:nth-child(3n){animation-delay:.28s}
-#table .card.nw{animation:tableCardIn .7s cubic-bezier(.16,.86,.24,1.1) both;will-change:transform,opacity}
-@keyframes collectToHand{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}65%{transform:translate(0,18vh) rotate(-5deg) scale(.78);opacity:1}100%{transform:translate(0,34vh) rotate(-10deg) scale(.42);opacity:0}}
-@keyframes discardCards{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}62%{transform:translate(-18vw,6vh) rotate(-12deg) scale(.72);opacity:1}100%{transform:translate(-44vw,20vh) rotate(-28deg) scale(.34);opacity:0}}
-@keyframes tableCardIn{0%{transform:translate(0,-22vh) rotate(-18deg) scale(.66);opacity:0}65%{transform:translate(0,5px) rotate(4deg) scale(1.04);opacity:1}100%{transform:translate(0,0) rotate(0) scale(1);opacity:1}}
-#mid{position:relative}#table-hint{position:absolute;left:50%;top:8%;transform:translate(-50%,-8px);max-width:210px;padding:8px 12px;border-radius:12px;background:#031c13d9;color:#fff;text-align:center;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:6}#table-hint.on{opacity:1;transform:translate(-50%,0);animation:hintPulse 1.5s ease-in-out infinite}@keyframes hintPulse{50%{box-shadow:0 0 0 5px #f1c46a1c}}
-.pair{position:relative;display:flex;align-items:flex-start;gap:5px;width:calc(var(--cw)*2 + 5px);height:calc(var(--cw)*1.62);overflow:visible}
-.pair .card{position:relative;left:auto;top:auto;z-index:1}.pair .card.d{left:auto;top:calc(var(--cw)*.16);z-index:2;transform:rotate(6deg)}
-.pair.tgt .card{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}
-#action-panel{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 128px);width:min(190px,43vw);min-width:150px;padding:12px;border:1px solid #ffffff2b;border-radius:18px;background:#031c13aa;backdrop-filter:blur(12px);box-shadow:0 12px 30px #0004;transition:opacity .25s,transform .25s,background .25s;z-index:8}
-#action-panel.live{background:#0b402dcc;transform:translateY(-2px)}
-#action-panel.empty{display:none}
-#action-panel.compact{width:auto;min-width:0;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none}
-#action-panel.compact .btn{min-width:82px;width:auto;padding:7px 14px;border-radius:10px;font-size:13px;box-shadow:0 2px 0 #8a5d12,0 5px 10px #0005}
-#action-head{display:none}
-#action-head:before{content:'';width:9px;height:9px;border-radius:50%;background:#7d8c84;flex:none}
-#action-panel.live #action-head:before{background:var(--gold);box-shadow:0 0 0 5px #f1c46a22;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.35);opacity:.65}}
-#action-panel .btn{width:100%;padding:10px 8px;font-size:14px}
-#action-panel #acts{display:flex;flex-direction:column;gap:8px;min-height:0;margin:0}
-#take-card{display:none!important}
-#take-card span{display:none}
-#take-card .card{--cw:34px;box-shadow:0 3px 8px #0007;transform:rotate(-8deg)}
-#take-card:not([hidden]){animation:takePanel .35s ease-out both}#take-card:not([hidden]) .card{animation:takeCard .55s cubic-bezier(.2,.9,.3,1.2) both}@keyframes takePanel{from{opacity:0;transform:translateY(8px)}to{opacity:.9;transform:translateY(0)}}@keyframes takeCard{from{transform:translateY(-18px) rotate(-18deg) scale(.72);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
-#take-card[hidden]{display:none}
-.turn-copy{opacity:.82;font-weight:500}
-#status{text-align:center;font-weight:600;min-height:24px;margin:4px 0;transition:color .2s,transform .2s}#status.taking{color:var(--gold);font-size:13px;animation:statusTake 1s ease-in-out infinite alternate}@keyframes statusTake{from{opacity:.7;transform:translateY(1px)}to{opacity:1;transform:translateY(-1px)}}
-#acts{display:flex;gap:10px;justify-content:center;min-height:52px;margin-bottom:6px}#acts .btn{padding:10px 18px}
-#hand{--cw:clamp(55px,16.5vw,80px);display:flex;justify-content:safe center;overflow-x:auto;padding:26px 8px 6px;min-height:calc(var(--cw)*1.42 + 34px)}
-#hand .card{margin-left:calc(var(--cw)*-.24);cursor:pointer;will-change:transform;transition:transform .24s cubic-bezier(.2,.8,.25,1),box-shadow .24s ease,filter .24s ease;z-index:1}#hand .card:first-child{margin-left:0}
-#hand .card:not(.sel):hover{transform:translateY(-14px) scale(1.045) rotate(-1deg);z-index:20;box-shadow:0 10px 18px #0008,0 0 0 2px #f1c46a66;filter:brightness(1.04)}
-#hand .card:nth-child(2n):not(.sel):hover{transform:translateY(-14px) scale(1.045) rotate(1deg)}
-#hand .card:active{transform:translateY(-7px) scale(1.02)!important;transition-duration:.1s;filter:brightness(1.08)}
-#hand .card.ok{transform:translateY(-10px)}#hand .card.dim{filter:brightness(.72)}
-#hand .card.sel{transform:translateY(-26px)!important;box-shadow:0 0 0 3px var(--gold),0 8px 14px #0008}
-.nw{animation:drop .55s cubic-bezier(.2,.9,.3,1.25) both}
-@keyframes drop{0%{transform:translateY(-90px) scale(.68) rotate(-18deg);opacity:0}70%{transform:translateY(7px) scale(1.04) rotate(3deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
-.nh{animation:deal .55s cubic-bezier(.2,.9,.3,1.1) backwards}
-@keyframes deal{0%{transform:translate(-45vw,-55vh) scale(.45) rotate(-120deg);opacity:0}70%{transform:translate(7px,5px) scale(1.04) rotate(5deg);opacity:1}100%{transform:translate(0,0) scale(1) rotate(0);opacity:1}}
+.opp:first-child:not(:only-child){transform:translateY(5px) rotate(-4deg)}.opp:last-child:not(:only-child){transform:translateY(5px) rotate(4deg)}
+.opp-avatar{width:36px;height:36px;border-radius:50%;flex:none;transition:box-shadow .3s}
+.opp-avatar .av,.opp-avatar .av-img{width:100%;height:100%;border-radius:50%;font-size:15px}
+.opp.att .opp-avatar{box-shadow:0 0 0 2px #4be37a,0 0 0 5px #4be37a22;--ring:#4be37a}
+.opp.def .opp-avatar{box-shadow:0 0 0 2px #ff665e,0 0 0 5px #ff665e22;--ring:#ff665e}
+.opp.active .opp-avatar{width:40px;height:40px;padding:4px;background:conic-gradient(var(--ring,#f1c46a) calc(var(--progress,100)*1%),#ffffff24 0)}
+.player-name{width:100%;text-align:center;font-size:11px;line-height:12px;overflow-wrap:anywhere}
+.player-role{font-size:10px;line-height:11px}.opp.att .player-role{color:#4be37a}.opp.def .player-role{color:#ff817a}
+.card-count{position:absolute;right:calc(50% - 30px);top:0;width:27px;height:36px;border:2px solid #fff;border-radius:6px;background:repeating-linear-gradient(45deg,#1c3f94 0 4px,#2f5fd0 4px 8px);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 5px #0007;transform:rotate(5deg);text-shadow:0 1px 2px #000}
+#turnbar{height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:700}
+#turnbar .turn-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px #f1c46a22;transition:background .3s}
+#turnbar .turn-time{min-width:38px;padding:4px 8px;border-radius:9px;background:#06281b99;color:var(--gold);text-align:center;font-size:14px;font-variant-numeric:tabular-nums;transition:background .3s,color .3s}
+#turnbar.att .turn-dot{background:#4be37a;box-shadow:0 0 0 4px #4be37a22}#turnbar.att #turn-label{color:#4be37a}
+#turnbar.def .turn-dot{background:#ff665e;box-shadow:0 0 0 4px #ff665e22}#turnbar.def #turn-label{color:#ff817a}
+#turnbar.warn .turn-time{color:#ff8b7e;background:#6b211b99}
+#mid{flex:1;display:flex;align-items:center;gap:6px;min-height:0;position:relative}
+#side{flex:none;width:calc(var(--tw)*1.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#deck{position:relative;width:100%;height:calc(var(--tw)*1.45)}
+#deck .card{position:absolute}
+#deck .stack{left:calc(var(--tw)*.06);top:0;z-index:3;transform:rotate(-6deg)}
+#deck .tc{left:calc(var(--tw)*.5);top:calc(var(--tw)*.05);transform:rotate(90deg);z-index:1}
+#deck .stack-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 calc(var(--tw)*.3)/1 system-ui;text-shadow:0 2px 4px #000b}
+.ts{font-size:48px;text-align:center;line-height:calc(var(--tw)*1.4)}
+.cap{position:absolute;left:0;right:0;bottom:-17px;text-align:center;font-size:11px;opacity:.75;white-space:nowrap}
+#deck .cap{bottom:-19px}
+#discard{position:relative;width:100%;height:calc(var(--tw)*.82*1.4)}
+.dstack{position:relative;width:calc(var(--tw)*.82);height:calc(var(--tw)*.82*1.4);margin:0 auto}
+#discard .card{--cw:calc(var(--tw)*.82);position:absolute;left:0;top:0;opacity:.95}
+.dslot{position:absolute;inset:0;border:2px dashed #ffffff33;border-radius:9px}
+#table{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;align-content:center}
+.pair{position:relative;width:calc(var(--cw)*1.42);height:calc(var(--cw)*1.86)}
+.pair .card{position:absolute;left:0;top:0}
+.pair .card.a{transform:rotate(var(--ra,-3deg));z-index:1}
+.pair .card.d{left:calc(var(--cw)*.38);top:calc(var(--cw)*.46);transform:rotate(var(--rd,5deg));z-index:2}
+.pair .card.d .face{box-shadow:-3px 4px 9px #000a}
+.pair.tgt .card.a .face{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}
+#table-hint{position:absolute;left:50%;top:6%;transform:translate(-50%,-8px);max-width:210px;padding:8px 12px;border-radius:12px;background:#031c13d9;color:#fff;text-align:center;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:6}
+#table-hint.on{opacity:1;transform:translate(-50%,0)}
+#status{text-align:center;font-weight:600;min-height:28px;margin:4px 0;font-size:15px}
+#status.taking{color:var(--gold);animation:statusTake 1s ease-in-out infinite alternate}@keyframes statusTake{from{opacity:.7}to{opacity:1}}
+#action-panel{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 18px + var(--hcw)*1.4 + 8px);z-index:100;padding:0;transition:opacity .25s,transform .25s}
+#action-panel.empty{display:none}#action-head{display:none}
+#acts{display:flex;flex-direction:column;gap:8px;margin:0;min-height:0}
+#action-panel .btn{min-width:92px;padding:9px 16px;font-size:14px;border-radius:10px;box-shadow:0 2px 0 #8a5d12,0 5px 10px #0005;animation:btnIn .28s cubic-bezier(.2,.9,.3,1.3) both}
+#action-panel .btn.danger{box-shadow:0 2px 0 #7d1f14,0 5px 10px #0005}#action-panel .btn.alt{box-shadow:0 2px 0 #0a2d20,0 5px 10px #0005}
+@keyframes btnIn{from{opacity:0;transform:translateY(8px) scale(.9)}}
+#hand{position:relative;flex:none;height:calc(var(--hcw)*1.4 + 40px);touch-action:manipulation}
+#hand .card{--cw:var(--hcw);position:absolute;bottom:6px;left:0;cursor:pointer;will-change:transform;transition:left .38s cubic-bezier(.22,.9,.28,1),transform .32s cubic-bezier(.22,.9,.28,1);transform:translateY(calc(var(--y,0px) + var(--lift,0px))) rotate(var(--a,0deg))}
+#hand .card.nt{transition:none}
+#hand .card.ok{--lift:-9px}
+#hand .card .face{transition:filter .25s}#hand .card.dim .face{filter:brightness(.68)}
+#hand .card.sel{--lift:-28px}#hand .card.sel .face{box-shadow:0 0 0 3px var(--gold),0 8px 16px #0009}
+@media(hover:hover){#hand .card:not(.sel):hover{--lift:-16px;z-index:70!important}}
+#hand .card:active{--lift:-20px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:150;overflow:hidden}
+.burst{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font:italic 900 38px Georgia,serif;color:var(--gold);text-shadow:0 3px 0 #7a4f10,0 8px 24px #000a;opacity:0}
 .modal{position:absolute;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
 .modal.on{display:flex}.mbox{background:#0c3d2b;border:1px solid #ffffff33;border-radius:18px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto;font-size:14px;line-height:1.5}
 .mbox h3{margin:0 0 10px;color:var(--gold)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;justify-items:center;margin-bottom:14px;--cw:64px}
-.grid .card{cursor:pointer}.grid .card.sel{box-shadow:0 0 0 4px var(--gold)}
+.grid .card{cursor:pointer;transition:transform .2s}.grid .card:active{transform:scale(.94)}.grid .card.sel{box-shadow:0 0 0 4px var(--gold)}
 #toast{position:absolute;left:50%;top:70px;transform:translate(-50%,-20px);background:#000c;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:30;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes drop{from{transform:translateY(-70px) scale(.7) rotate(-14deg);opacity:0}}
 #end{position:absolute;inset:0;background:#000a;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:10;text-align:center;animation:drop .4s}
 #end.on{display:flex}#end h2{font:italic 900 40px Georgia,serif;color:var(--gold);margin:0}
 .exit-game{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 6px);z-index:12;width:34px;height:34px;border:1px solid #ffffff44;border-radius:50%;background:#031c13aa;color:#fff;font:700 22px/1 system-ui;cursor:pointer;transition:transform .2s,background .2s}.exit-game:active{transform:scale(.9)}.exit-game:hover{background:#9d302dcc}
 @media(prefers-reduced-motion:reduce){.suit{animation:none!important}}
 @media(max-height:760px){#lobby{padding-top:6px}#lobby h1{font-size:34px!important;margin:2px 0 8px!important}#lobby .panel{padding:10px;margin-bottom:8px}#lobby .panel h3{margin-bottom:7px}#lobby .lobby-actions{padding-top:7px}}
-/* compact player rail and turn clock */
-#game #opps{flex:0 0 auto;justify-content:stretch;flex-wrap:nowrap;overflow:hidden;gap:5px;min-height:58px;padding:2px 1px 5px;scrollbar-width:none}
-#game #opps::-webkit-scrollbar{display:none}
-#game #opps[data-count="1"]{justify-content:center}#game #opps[data-count="1"] .opp{flex:0 0 92px}
-#game #opps[data-count="2"] .opp{flex:0 0 88px}#game #opps[data-count="2"] .opp:first-child{transform:translateY(4px) rotate(-3deg)}#game #opps[data-count="2"] .opp:last-child{transform:translateY(4px) rotate(3deg)}
-#game #opps[data-count="3"] .opp:first-child{transform:translateY(5px) rotate(-4deg)}#game #opps[data-count="3"] .opp:nth-child(2){transform:translateY(0)}#game #opps[data-count="3"] .opp:last-child{transform:translateY(5px) rotate(4deg)}
-#game .opp{flex:1 1 0;min-width:0;max-width:none;height:70px;padding:3px 2px;border:0;border-radius:0;background:transparent;gap:3px;overflow:visible}
-#game .opp:nth-child(5n+1){transform:translateY(5px) rotate(-4deg)}
-#game .opp:nth-child(5n+2){transform:translateY(2px) rotate(-2deg)}
-#game .opp:nth-child(5n+4){transform:translateY(2px) rotate(2deg)}
-#game .opp:nth-child(5n){transform:translateY(5px) rotate(4deg)}
-#game .opp.att,#game .opp.def{border-color:transparent;background:transparent}
-#game .opp.me{border-color:#ffffff55}
-#game .opp .fan{display:none}
-#game .opp .opp-avatar{width:32px;height:32px;margin:0}
-#game .opp .opp-avatar{border-radius:50%;overflow:visible}
-#game .opp.att .opp-avatar{box-shadow:0 0 0 2px #4be37a,0 0 0 5px #4be37a22}
-#game .opp.def .opp-avatar{box-shadow:0 0 0 2px #ff665e,0 0 0 5px #ff665e22;outline:none}
-#game .opp.def.active .opp-avatar{box-shadow:0 0 0 2px #ff665e,0 0 0 5px #ff665e33;outline:none}
-#game .opp.att.active .opp-avatar{--ring:#4be37a}
-#game .opp.def.active .opp-avatar{--ring:#ff665e}
-#game .opp.active .opp-avatar{width:31px;height:31px;padding:3px;background:conic-gradient(var(--ring,#f1c46a) calc(var(--progress,100)*1%),#ffffff24 0);border-radius:50%}
-#game .opp.active .opp-avatar .av-img,#game .opp.active .opp-avatar .av{width:26px;height:26px}
-#game .opp .player-name{width:100%;max-width:100%;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:10px;line-height:11px}
-#game .opp .card-count{position:absolute;right:calc(50% - 27px);top:0;width:24px;height:32px;padding:0;border:2px solid #fff;border-radius:6px;background:repeating-linear-gradient(45deg,#1c3f94 0 4px,#2f5fd0 4px 8px);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 5px #0007;transform:rotate(5deg);text-shadow:0 1px 2px #000}
-#game .opp .player-role{font-size:9px;color:#fff;line-height:10px}
-#game .opp.att .player-role,#turnbar.att #turn-label{color:#4be37a}
-#game .opp.def .player-role,#turnbar.def #turn-label{color:#ff817a}
-#turnbar{height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-size:13px;font-weight:700}
-#turnbar .turn-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px #f1c46a22}
-#turnbar .turn-time{min-width:32px;padding:3px 7px;border-radius:9px;background:#06281b99;color:var(--gold);text-align:center;font-variant-numeric:tabular-nums}
-#turnbar.att .turn-dot{background:#4be37a;box-shadow:0 0 0 4px #4be37a22}
-#turnbar.def .turn-dot{background:#ff665e;box-shadow:0 0 0 4px #ff665e22}
-.deck-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 16px}.deck-choice{border:1px solid #ffffff35;border-radius:14px;padding:10px;background:#06281b99;color:#fff;cursor:pointer;text-align:center}.deck-choice.sel{border-color:var(--gold);background:#f1c46a18}.deck-choice strong{display:block;color:var(--gold);font-size:18px;margin-top:7px}.deck-fan{height:62px;position:relative}.deck-fan .card{--cw:34px;position:absolute;left:50%;top:3px}.deck-fan .card:nth-child(1){transform:translateX(-30px) rotate(-13deg)}.deck-fan .card:nth-child(2){transform:translateX(-17px) rotate(-5deg)}.deck-fan .card:nth-child(3){transform:translateX(-4px) rotate(3deg)}.deck-fan .card:nth-child(4){transform:translateX(9px) rotate(11deg)}
-.deck-fan{height:92px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:3px;overflow:hidden;position:relative}.deck-fan .card{--cw:25px;position:relative;left:auto;top:auto;transform:none!important;border-radius:4px;box-shadow:0 1px 3px #0008}.deck-fan .card b{left:3px;top:2px}.deck-fan .card i{left:3px;top:9px}.deck-fan .card u{font-size:14px}
-.style-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 15px}.style-choice{border:1px solid #ffffff35;border-radius:12px;background:#06281b99;color:#fff;padding:9px;cursor:pointer;text-align:center}.style-choice.sel{border-color:var(--gold);background:#f1c46a18}.style-choice b{display:block;margin-top:5px;color:var(--gold)}.style-demo{height:48px;display:flex;align-items:center;justify-content:center;gap:3px;font-weight:900}.style-demo span{display:grid;place-items:center;width:31px;height:43px;border-radius:4px;background:#fff;color:#15151a;box-shadow:0 1px 3px #0008;font-size:19px}.style-demo .red{color:#c8182a}.style-demo.pictures img{width:31px;height:43px;object-fit:fill;border-radius:3px;box-shadow:0 1px 3px #0008}
-#turnbar.warn .turn-time{color:#ff8b7e;background:#6b211b99}
-@media(max-width:390px){#game .opp{padding-left:1px;padding-right:1px}#game .opp .player-name{font-size:9px;line-height:10px}}
-@media(max-width:430px){
- #game{padding-left:8px;padding-right:8px}
- #game #opps{gap:7px;min-height:76px;padding-top:6px}
- #game .opp{height:72px;padding-top:4px;gap:4px}
- #game .opp .opp-avatar{width:36px;height:36px}
- #game .opp.active .opp-avatar{width:40px;height:40px;padding:4px}
- #game .opp.active .opp-avatar .av-img,#game .opp.active .opp-avatar .av{width:32px;height:32px}
- #game .opp .player-name{font-size:11px;line-height:12px}
- #game .opp .player-role{font-size:10px;line-height:11px}
- #game .opp .card-count{right:calc(50% - 30px);width:27px;height:36px;font-size:13px}
- #turnbar{height:36px;flex-basis:36px;font-size:15px;gap:9px}
- #turnbar .turn-time{font-size:14px;min-width:38px;padding:4px 8px}
- #status{font-size:15px;min-height:28px}
- #hand{--cw:clamp(74px,23vw,102px);padding-top:34px;min-height:calc(var(--cw)*1.42 + 46px)}
- #hand .card{margin-left:calc(var(--cw)*-.2)}
- #hand .card:not(.sel):hover{transform:translateY(-12px) scale(1.035)}
- #action-panel.compact .btn{min-width:92px;padding:9px 16px;font-size:14px}
- #mid{gap:2px;justify-content:flex-start}
- #deck{width:calc(var(--cw)*1.9);margin-left:-5px;margin-right:0;transform:translateX(-2px)}
- #hand{justify-content:center;overflow:hidden;padding-left:20px;padding-right:20px}
- #hand .card{margin-left:calc(var(--cw)*-.56);transform-origin:50% 100%}
- #hand .card:first-child{margin-left:0}
- #hand .card:nth-child(1){transform:rotate(-10deg) translateY(8px)}
- #hand .card:nth-child(2){transform:rotate(-6deg) translateY(3px)}
- #hand .card:nth-child(3){transform:rotate(-2deg) translateY(0)}
- #hand .card:nth-child(4){transform:rotate(2deg) translateY(0)}
- #hand .card:nth-child(5){transform:rotate(6deg) translateY(3px)}
- #hand .card:nth-child(6){transform:rotate(10deg) translateY(8px)}
- #hand .card:nth-child(7){transform:rotate(14deg) translateY(12px)}
- #hand .card:nth-child(8){transform:rotate(18deg) translateY(16px)}
- #hand[data-count="7"] .card{margin-left:calc(var(--cw)*-.64)}
- #hand[data-count="8"] .card{margin-left:calc(var(--cw)*-.71)}
- #hand[data-count="7"] .card:first-child,#hand[data-count="8"] .card:first-child{margin-left:0}
- #hand .card:not(.sel):hover{transform:translateY(-12px) scale(1.035) rotate(0deg)}
-}
-#hand .card.fan-card{margin-left:var(--fan-gap);transform:rotate(var(--fan-angle)) translateY(var(--fan-y)) scale(var(--fan-scale,1))}
-#hand .card.fan-card:nth-child(2){z-index:100!important}
-#hand .card.fan-card:not(.sel):hover{transform:translateY(-14px) scale(calc(var(--fan-scale,1)*1.04)) rotate(0deg);z-index:20}
-#hand .card.fan-card{transition:none}
-#hand .card.fan-card.nh{animation:none}
-#hand .card.fan-card:not(.sel):hover{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
-#hand .card.fan-card.sel{transform:translateY(-21px) scale(.98)!important;z-index:30!important}
-@media(max-width:430px){#hand{display:block;position:relative}#hand .card.fan-card{position:absolute;bottom:4px;margin-left:0}}
 </style></head><body>
 <div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%">♠</span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55">♥</span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55">♦</span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s">♣</span>
 <h1>Дурак</h1><p class="sub">Карточный стол прямо в чате</p>
@@ -207,10 +135,10 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 <div class="lobby-spacer"></div><div class="col lobby-actions" style="width:100%"><button class="btn alt" id="back-lobby">Назад</button><button class="btn alt" id="inv">Пригласить друзей</button><button class="btn" id="go">Начать игру</button></div></div>
 
 <div id="game" class="scr"><button class="exit-game" id="leave-game" aria-label="Выйти из стола">×</button><div id="opps"></div><div id="turnbar"><span class="turn-dot"></span><b id="turn-label">Ход</b><span class="turn-time" id="turn-time">30с</span></div>
-<div id="mid"><div id="deck"></div><div id="table"></div><div id="table-hint"></div><aside id="action-panel"><div id="action-head">Ход</div><div id="acts"></div><div id="take-card" hidden><div class="card back b0"></div><span>Карта рубашкой<br>— взять со стола</span></div></aside></div>
+<div id="mid"><div id="side"><div id="deck"></div><div id="discard"></div></div><div id="table"></div><div id="table-hint"></div><aside id="action-panel"><div id="action-head">Ход</div><div id="acts"></div></aside></div>
 <div id="status"></div><div id="hand"></div>
 <div id="end"></div></div>
-<div id="modal" class="modal"><div class="mbox" id="mbox"></div></div><div id="toast"></div>
+<div id="fx"></div><div id="modal" class="modal"><div class="mbox" id="mbox"></div></div><div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),tg=window.Telegram?.WebApp,tgVersion=Number(tg?.version||0);
 tg&&(tg.ready(),tg.expand(),tgVersion>=6.1&&(tg.setHeaderColor?.('#06281b'),tg.setBackgroundColor?.('#06281b')));
@@ -226,7 +154,7 @@ let ws,S=null,previousGame=null,clearTimer=null,beatTimer=null,beatId=null,colle
 const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function conn(){ws=new WebSocket(backend.replace(/^http/,'ws'));
- ws.onopen=()=>send({t:'join',room,bot:botMode,diff:botDiff,deck:+localStorage.deck||36,initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Гость',back:myBack()});
+ ws.onopen=()=>send({t:'join',room,bot:botMode,diff:botDiff,deck:36,initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Гость',back:myBack()});
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.err){toast(m.err);if(!S){joined=false;show('menu')}return}S=m;render()};
  ws.onclose=()=>{if(joined){toast('Соединение с игрой потеряно');setTimeout(conn,1500)}}}
 const show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
@@ -234,7 +162,7 @@ function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on')}
 let botMode=false,botDiff='normal';
 const savedRoom=localStorage.savedRoom;
 if(savedRoom)$('#resume').hidden=false;
-const resetMenu=()=>{ws?.close();ws=null;S=null;previousGame=null;clearTimer=null;clearInterval(turnTimer);turnTimer=null;turnKey='';clearTimeout(beatTimer);beatTimer=null;beatId=null;sel=null;joined=false;$('#room-entry').style.display='';show('menu')};
+const resetMenu=()=>{ws?.close();ws=null;S=null;previousGame=null;clearTimer=null;clearInterval(turnTimer);turnTimer=null;turnKey='';clearTimeout(beatTimer);beatTimer=null;beatId=null;sel=null;joined=false;resetGameDom();$('#room-entry').style.display='';show('menu')};
 window.chooseExit=save=>{if(save){localStorage.savedRoom=room;localStorage.savedMode=botMode?'bot':'normal';localStorage.savedDiff=botDiff;localStorage.room=room;localStorage.roomMode=botMode?'bot':'normal';if(ws?.readyState===1)send({t:'keep'})}else{localStorage.removeItem('savedRoom');localStorage.removeItem('savedMode');localStorage.removeItem('savedDiff');if(botMode&&localStorage.room===room)localStorage.removeItem('room')}$('#modal').classList.remove('on');setTimeout(resetMenu,save?80:0)};
 const askExit=()=>modal(`<h3>Выйти из стола?</h3><p>Сохранить эту сессию, чтобы продолжить позже?</p><div class="col" style="width:100%"><button class="btn" onclick="chooseExit(true)">Сохранить сессию</button><button class="btn danger" onclick="chooseExit(false)">Выйти без сохранения</button></div>`);
 window.startBot=d=>{botMode=true;botDiff=d;roomInputChanged=false;room=Math.random().toString(36).slice(2,10);localStorage.room=room;localStorage.roomMode='bot';$('#room-entry').style.display='none';$('#modal').classList.remove('on');joined=true;conn()};
@@ -248,16 +176,11 @@ $('#resume').onclick=()=>{room=cleanRoom(localStorage.savedRoom);botMode=localSt
 $('#play').onclick=()=>{let typed=cleanRoom($('#room-code').value);if(!roomInputChanged&&!tg?.initDataUnsafe?.start_param&&!location.search.includes('room=')){typed=Math.random().toString(36).slice(2,10);$('#room-code').value=typed}if(typed)room=typed;botMode=false;localStorage.roomMode='normal';localStorage.room=room;roomInputChanged=false;$('#room-entry').style.display='';joined=true;conn()};
 $('#leave-game').onclick=askExit;$('#back-lobby').onclick=askExit;
 $('#rl').onclick=()=>modal(`<h3>Правила</h3>Цель — не остаться с картами последним. Козырь бьёт любую некозырную масть. Бьёшь картой той же масти старше или козырем.<br><br><b>Подкидной:</b> атакующий ходит, остальные подкидывают карты тех же рангов, что уже лежат на столе (до 6 и не больше, чем карт у защитника).<br><b>Переводной:</b> пока ты ещё ничего не отбил, можно перевести — положи карту того же ранга, защищаться будет следующий (если у него хватает карт).<br><b>Подкидывают:</b> все игроки или только атакующий и сосед защитника.<br>«Взять» — забираешь все карты, остальные могут ещё подкинуть. После раунда добираем до 6, начиная с атакующего.`);
-$('#bk').onclick=()=>{const g=()=>modal(`<h3>Настройки</h3><p>Выбери рубашку карт.</p><div class="grid">${[0,1,2,3,4,5].map(i=>`<div class="card back b${i} ${myBack()===i?'sel':''}" data-b="${i}"></div>`).join('')}</div><button class="btn" style="width:100%" onclick="$('#modal').classList.remove('on')">Готово</button>`);
+$('#bk').onclick=()=>{const g=()=>modal(`<h3>Настройки</h3><p>Рубашка карт</p><div class="grid">${[0,1,2,3,4,5].map(i=>`<div class="card back b${i} ${myBack()===i?'sel':''}" data-b="${i}"></div>`).join('')}</div><p style="opacity:.7;font-size:13px">Размер колоды (36 или 52 карты) выбирается в лобби стола.</p><button class="btn" style="width:100%" onclick="$('#modal').classList.remove('on')">Готово</button>`);
  g();$('#mbox').onclick=e=>{const b=e.target.closest('[data-b]');if(b){localStorage.back=b.dataset.b;send({t:'back',b:+b.dataset.b});g();hap()}}};
-$('#bk').onclick=()=>{const d=+localStorage.deck||36;modal(`<h3>Настройки</h3><p>Выбери рубашку и колоду для следующей игры.</p><div class="deck-choices"><button class="deck-choice ${d===36?'sel':''}" data-deck="36"><div class="deck-fan">${[6,7,8,9].map(r=>`<div class="card red"><b>${r}</b><i>♥</i></div>`).join('')}</div><strong>36 карт</strong></button><button class="deck-choice ${d===52?'sel':''}" data-deck="52"><div class="deck-fan">${[2,5,10,14].map(r=>`<div class="card"><b>${r===14?'Т':r}</b><i>♠</i></div>`).join('')}</div><strong>52 карты</strong></button></div><div class="grid">${[0,1,2,3,4,5].map(i=>`<div class="card back b${i} ${myBack()===i?'sel':''}" data-b="${i}"></div>`).join('')}</div><button class="btn" style="width:100%" onclick="$('#modal').classList.remove('on')">Готово</button>`);$('#mbox').onclick=e=>{const d=e.target.closest('[data-deck]'),b=e.target.closest('[data-b]');if(d){localStorage.deck=d.dataset.deck;if(ws?.readyState===1)send({t:'cfg',deck:+d.dataset.deck});$('#bk').click()}if(b){localStorage.back=b.dataset.b;send({t:'back',b:+b.dataset.b});$('#bk').click();hap()}}};
-const deckPreview=n=>{const ranks=n===36?[6,7,8,9,10,11,12,13,14]:[2,3,4,5,6,7,8,9,10,11,12,13,14];return ranks.slice(0,10).map((r,i)=>card({r,s:i%4})).join('')};
-$('#bk').onclick=()=>{const d=+localStorage.deck||36;modal(`<h3>Настройки</h3><p>Выбери колоду с примерами карт.</p><div class="deck-choices"><button class="deck-choice ${d===36?'sel':''}" data-deck="36"><div class="deck-fan">${deckPreview(36)}</div><strong>36 карт</strong></button><button class="deck-choice ${d===52?'sel':''}" data-deck="52"><div class="deck-fan">${deckPreview(52)}</div><strong>52 карты</strong></button></div><p>Рубашка карт</p><div class="grid">${[0,1,2,3,4,5].map(i=>`<div class="card back b${i} ${myBack()===i?'sel':''}" data-b="${i}"></div>`).join('')}</div><button class="btn" style="width:100%" onclick="$('#modal').classList.remove('on')">Готово</button>`);$('#mbox').onclick=e=>{const d=e.target.closest('[data-deck]'),b=e.target.closest('[data-b]');if(d){localStorage.deck=d.dataset.deck;if(ws?.readyState===1)send({t:'cfg',deck:+d.dataset.deck});$('#bk').click()}if(b){localStorage.back=b.dataset.b;send({t:'back',b:+b.dataset.b});$('#bk').click();hap()}}};
-$('#bk').onclick=()=>{const d=+localStorage.deck||36,s=localStorage.cardStyle||'letters';modal(`<h3>Настройки карт</h3><p>Как показывать лица карт?</p><div class="style-choices"><button class="style-choice ${s==='letters'?'sel':''}" data-style="letters"><div class="style-demo"><span>J</span><span class="red">Q</span><span>K</span><span class="red">A</span></div><b>Буквы</b></button><button class="style-choice ${s==='pictures'?'sel':''}" data-style="pictures"><div class="style-demo pictures"><img src="/assets/cards/hearts-jack-of-hearts.png"><img src="/assets/cards/diamonds-queen-of-diamonds.png"><img src="/assets/cards/clubs-king-of-clubs.png"><img src="/assets/cards/spades-ace-of-spades.png"></div><b>Картинки</b></button></div><p>Колода</p><div class="deck-choices"><button class="deck-choice ${d===36?'sel':''}" data-deck="36"><div class="deck-fan">${deckPreview(36)}</div><strong>36 карт</strong></button><button class="deck-choice ${d===52?'sel':''}" data-deck="52"><div class="deck-fan">${deckPreview(52)}</div><strong>52 карты</strong></button></div><p>Рубашка карт</p><div class="grid">${[0,1,2,3,4,5].map(i=>`<div class="card back b${i} ${myBack()===i?'sel':''}" data-b="${i}"></div>`).join('')}</div><button class="btn" style="width:100%" onclick="$('#modal').classList.remove('on')">Готово</button>`);$('#mbox').onclick=e=>{const st=e.target.closest('[data-style]'),d=e.target.closest('[data-deck]'),b=e.target.closest('[data-b]');if(st){localStorage.cardStyle=st.dataset.style;$('#bk').click()}if(d){localStorage.deck=d.dataset.deck;if(ws?.readyState===1)send({t:'cfg',deck:+d.dataset.deck});$('#bk').click()}if(b){localStorage.back=b.dataset.b;send({t:'back',b:+b.dataset.b});$('#bk').click();hap()}}};
-$('#bk').onclick=()=>{modal(`<h3>Настройки</h3><p>Выбери рубашку карт.</p><div class="grid">${[0,1,2,3,4,5].map(i=>`<div class="card back b${i} ${myBack()===i?'sel':''}" data-b="${i}"></div>`).join('')}</div><button class="btn" style="width:100%" onclick="$('#modal').classList.remove('on')">Готово</button>`);$('#mbox').onclick=e=>{const b=e.target.closest('[data-b]');if(b){localStorage.back=b.dataset.b;send({t:'back',b:+b.dataset.b});$('#bk').click();hap()}}};
 function seg(el,opts,cur,fn,host){$(el).innerHTML=opts.map(([v,l])=>`<button class="${v===cur?'on':''}" ${host?'':'disabled'}>${l}</button>`).join('');
  [...$(el).children].forEach((b,i)=>b.onclick=()=>fn(opts[i][0]))}
-function renderLobby(){const L=S.lobby,host=L.host===S.me;seen={h:new Set(),t:new Set()};sel=null;
+function renderLobby(){const L=S.lobby,host=L.host===S.me;sel=null;resetGameDom();previousGame=S;
  $('#room-code-view').textContent=S.room||room;
  $('#copy-room').onclick=()=>{navigator.clipboard?.writeText(S.room||room);toast('Код комнаты скопирован')};
  $('#pl').innerHTML=L.players.map(p=>`<div class="pr ${p.on?'':'off'}">${avatar(p)}${esc(p.name)}${p.id===L.host?' 👑':''}<span class="card back mini b${p.back}"></span></div>`).join('');
@@ -279,47 +202,127 @@ $('#inv').onclick=()=>{const link=`${S.base}?startapp=${room}`;
  if(tg)tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Сыграем в Дурака? 🃏'));
  else{navigator.clipboard?.writeText(link);toast('Ссылка скопирована')}};
 const suitNames=['spades','hearts','diamonds','clubs'],rankNames={11:'jack',12:'queen',13:'king',14:'ace'};
-const cardSrc=c=>`/assets/cards/${suitNames[c.s]}-${rankNames[c.r]||c.r}-of-${suitNames[c.s]}.png`;
-const faceArt=c=>c.r===14?`<span class="face-art face-ace"><span class="face-crown">✦</span><span class="ace-mark">${SU[c.s]}</span></span>`:`<span class="face-art face-${c.r===11?'j':c.r===12?'q':'k'}"><span class="face-crown">♛</span><span class="face-suit">${SU[c.s]}</span></span>`;
-const card=(c,x='',nw='')=>{const cls=`card ${c.s%3&&c.s<3?'red':''} ${x} ${nw}`;return`<div class="${cls} image-card" data-k="${key(c)}"><img class="card-art" src="${cardSrc(c)}" alt=""></div>`};
-function renderGame(){const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.id===id)||{name:'?',back:0};
+const cardSrc=c=>`/assets/cards-webp/${suitNames[c.s]}-${rankNames[c.r]||c.r}-of-${suitNames[c.s]}.webp`;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,EASE='cubic-bezier(.22,.8,.24,1)';
+const hash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+const preloaded=new Set();
+function preload(n){for(let s=0;s<4;s++)for(let r=n===36?6:2;r<15;r++){const k=r+'-'+s;if(preloaded.has(k))continue;preloaded.add(k);const i=new Image();i.decoding='async';i.src=cardSrc({r,s})}}
+const mkCard=(c,back=0)=>{const e=document.createElement('div');e.className='card';e.dataset.k=key(c);e.innerHTML=`<div class="cin"><div class="face"><img src="${cardSrc(c)}" alt="" draggable="false"></div><div class="bk b${back}"></div></div>`;return e};
+const rectOf=el=>{if(!el)return null;const r=el.getBoundingClientRect();return{cx:r.left+r.width/2,cy:r.top+r.height/2,w:el.offsetWidth||r.width,rot:+el.dataset.rot||0}};
+// ---- анимации ----
+function flyIn(el,from,{delay=0,d=560,flip=false,fromBack=0}={}){
+ if(RM||!from||!el.animate)return;
+ const r=el.getBoundingClientRect(),end=getComputedStyle(el).transform,m=new DOMMatrixReadOnly(end==='none'?'matrix(1,0,0,1,0,0)':end);
+ const tx=from.cx-(r.left+r.width/2)+m.e,ty=from.cy-(r.top+r.height/2)+m.f,s=Math.max(.2,from.w/el.offsetWidth);
+ el.animate([{transform:`translate(${tx}px,${ty}px) rotate(${from.rot}deg) scale(${s})`},{transform:end}],{duration:d,delay,easing:EASE,fill:'backwards'});
+ if(flip){const bk=el.querySelector('.bk');if(bk)bk.className='bk b'+fromBack;
+  el.querySelector('.cin')?.animate([{transform:'rotateY(180deg)'},{transform:'rotateY(180deg)',offset:.25},{transform:'rotateY(0deg)'}],{duration:d,delay,easing:EASE,fill:'backwards'})}}
+function ghost(from,to,{back=0,delay=0,d=560,onEnd}={}){
+ if(RM||!from||!to){onEnd&&onEnd();return}
+ const e=document.createElement('div');e.className='card back b'+back;e.style.cssText=`--cw:${from.w}px;position:fixed;left:${from.cx-from.w/2}px;top:${from.cy-from.w*.7}px;margin:0;opacity:0`;
+ $('#fx').appendChild(e);
+ const s=Math.max(.25,to.w/from.w),dx=to.cx-from.cx,dy=to.cy-from.cy,rot=(hash(delay+'g')%50)-25;
+ e.animate([{transform:`rotate(${from.rot}deg)`,opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${s})`,opacity:1,offset:.88},{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${s*.8})`,opacity:0}],{duration:d,delay,easing:EASE,fill:'forwards'}).onfinish=()=>{e.remove();onEnd&&onEnd()}}
+function flyAway(el,to,{delay=0,d=640,flipBack=null,spin=0,onEnd}={}){
+ const from=rectOf(el);if(RM||!from||!to){onEnd&&onEnd();return 0}
+ const c=el.cloneNode(true);c.style.cssText=`--cw:${from.w}px;position:fixed;left:${from.cx-from.w/2}px;top:${from.cy-from.w*.7}px;margin:0;opacity:0;transform:rotate(${from.rot}deg)`;
+ $('#fx').appendChild(c);
+ const s=Math.max(.2,to.w/from.w),dx=to.cx-from.cx,dy=to.cy-from.cy;
+ if(flipBack!==null){const bk=c.querySelector('.bk');if(bk)bk.className='bk b'+flipBack;c.querySelector('.cin')?.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)',offset:.6},{transform:'rotateY(180deg)'}],{duration:d,delay,easing:EASE,fill:'forwards'})}
+ c.animate([{transform:`rotate(${from.rot}deg)`,opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${from.rot+spin}deg) scale(${s})`,opacity:1,offset:.85},{transform:`translate(${dx}px,${dy}px) rotate(${from.rot+spin}deg) scale(${s*.85})`,opacity:0}],{duration:d,delay,easing:EASE,fill:'forwards'}).onfinish=()=>{c.remove();onEnd&&onEnd()};
+ return delay+d}
+const pop=(el,s=1.3,base='')=>{if(RM||!el||!el.animate)return;el.animate([{transform:`${base} scale(1)`},{transform:`${base} scale(${s})`,offset:.4},{transform:`${base} scale(1)`}],{duration:320,easing:'ease-out'})};
+function burst(t){if(RM)return;const e=document.createElement('div');e.className='burst';e.textContent=t;$('#fx').appendChild(e);
+ e.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.1)',offset:.25},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.7},{opacity:0,transform:'translate(-50%,-70%) scale(1)'}],{duration:950,easing:'ease-out'}).onfinish=()=>e.remove()}
+// ---- состояние отрисовки ----
+let handEls=new Map(),lag={},lastRects=null,pileLock=0,resizeT=null;
+function resetGameDom(){handEls=new Map();$('#hand').innerHTML='';$('#table').innerHTML='';$('#fx').innerHTML='';lag={};lastRects=null;pileLock=0}
+const badgeEl=id=>document.querySelector(`.opp[data-id="${id}"] .card-count`);
+function updateBadge(id){const b=badgeEl(id);if(b&&S?.g)b.textContent=S.g.out.includes(id)?'✓':Math.max(0,(S.g.cnt[id]||0)-(lag[id]||0))}
+function drawPile(n){const el=$('#discard');if(!el)return;const k=n?Math.min(6,Math.ceil(n/4)):0;
+ el.innerHTML=`<div class="dstack">${k?Array.from({length:k},(_,i)=>{const r=(hash('p'+i)%34)-17,x=(hash('x'+i)%9)-4,y=(hash('y'+i)%7)-3;return`<div class="card back b${myBack()}" data-rot="${r}" style="transform:translate(${x}px,${y}px) rotate(${r}deg)"></div>`}).join(''):'<div class="dslot"></div>'}</div><div class="cap">бито ${n}</div>`}
+function renderGame(){
+ const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.id===id)||{name:'?',back:0};
+ const same=previousGame===S,prev=!same&&previousGame?.g?previousGame.g:null,fresh=!same&&!!previousGame&&!previousGame.g,anim=!RM&&(!!prev||fresh);
+ preload(g.cfg.deck);show('game');
+ // 1. снимок «до»
+ const R={hand:new Map(),table:new Map(),pairs:new Map()};
+ handEls.forEach((el,k)=>R.hand.set(k,rectOf(el)));
+ $('#table').querySelectorAll('.card').forEach(el=>R.table.set(el.dataset.k,rectOf(el)));
+ $('#table').querySelectorAll('.pair').forEach(p=>R.pairs.set(p.dataset.a,p.getBoundingClientRect()));
+ // 2. события
  const amDef=g.def===me,und=g.table.filter(t=>!t.d).length,out=g.out.includes(me);
- const i=g.order.indexOf(me),others=i<0?g.order:g.order.slice(i+1).concat(g.order.slice(0,i));
- const beatRound=previousGame?.g?.table?.length&&!g.table.length&&!g.taking&&!previousGame.g.taking&&g.discard>previousGame.g.discard;
- if(beatRound){beatId=previousGame.g.def;clearTimeout(beatTimer);beatTimer=setTimeout(()=>{beatId=null;beatTimer=null;if(S)renderGame()},2050)}
- $('#opps').innerHTML=others.map(id=>{const n=g.cnt[id],beating=id===beatId;return`<div class="opp ${id===g.att?'att':''} ${id===g.def?'def':''} ${id===g.def&&g.taking?'taking':''} ${beating?'beating':''} ${g.out.includes(id)?'out':''}"><div class="opp-avatar">${avatar(P(id))}</div><div class="fan">${Array.from({length:Math.min(n,7)},()=>`<div class="card back b${P(id).back}"></div>`).join('')}</div>${id===g.att?'⚔️ ':id===g.def?'🛡 ':''}${esc(P(id).name)}${id===g.def&&g.taking?'<span class="take-note">Забираю</span>':''}${beating?'<span class="beat-note">Отбой</span>':''}<span class="bdg">${g.out.includes(id)?'✓':n}</span></div>`}).join('');
- const playerIds=g.order.filter(id=>id!==me),activeId=g.taking?g.def:g.att;
- $('#opps').innerHTML=playerIds.map(id=>{const p=P(id),n=g.cnt[id]||0,role=id===g.def?'Защита':id===g.att?'Атака':'';return`<div class="opp ${id===g.att?'att':''} ${id===g.def?'def':''} ${id===activeId?'active':''} ${g.out.includes(id)?'out':''}"><div class="opp-avatar">${avatar(p)}</div><span class="player-name">${esc(p.name)}</span>${role?`<span class="player-role">${role}</span>`:''}<span class="card-count">${g.out.includes(id)?'✓':n}</span></div>`}).join('');
+ const playerIds=g.order.filter(id=>id!==me),activeId=g.taking?g.def:g.att,np=playerIds.length+1;
+ const roundEnded=!!prev&&prev.table.length>0&&!g.table.some(t=>prev.table.some(p=>key(p.a)===key(t.a)));
+ const took=roundEnded&&prev.taking,takerId=took?prev.def:null;
+ const takenN=took?prev.table.reduce((n,t)=>n+1+(t.d?1:0),0):0;
+ const inc={},dec={};
+ if(anim)g.order.forEach(id=>{const was=fresh?0:(prev.cnt[id]||0),now=g.cnt[id]||0;if(now>was)inc[id]=now-was;else if(now<was)dec[id]=was-now});
+ if(anim)playerIds.forEach(id=>{if(inc[id])lag[id]=(lag[id]||0)+inc[id]});
+ const base=fresh?0:roundEnded?(took?500:700):0;
+ // 3. соперники, колода, бито
+ $('#opps').innerHTML=playerIds.map(id=>{const p=P(id),role=id===g.def?'Защита':id===g.att?'Атака':'',n=g.out.includes(id)?'✓':Math.max(0,(g.cnt[id]||0)-(lag[id]||0));return`<div class="opp ${id===g.att?'att':''} ${id===g.def?'def':''} ${id===activeId?'active':''} ${g.out.includes(id)?'out':''}" data-id="${esc(id)}"><div class="opp-avatar">${avatar(p)}</div><span class="player-name">${esc(p.name)}</span>${role?`<span class="player-role">${role}</span>`:''}<span class="card-count">${n}</span></div>`}).join('');
  $('#opps').dataset.count=playerIds.length;
  const currentTurn=`${g.att}:${g.def}:${g.taking?'taking':'play'}`;
  if(currentTurn!==turnKey){turnKey=currentTurn;turnStarted=Date.now()}
- const renderClock=()=>{const left=Math.max(0,30-Math.floor((Date.now()-turnStarted)/1000));$('#turn-label').textContent=g.taking?'Забирает карты':g.att===me?'Твой ход — атакуй':`Ход: ${P(g.att).name}`;$('#turn-time').textContent=left+'с';$('#turnbar').classList.toggle('warn',left<=5);$('#turnbar').classList.toggle('att',!g.taking);$('#turnbar').classList.toggle('def',!!g.taking);const ring=document.querySelector('#opps .active .opp-avatar');ring?.style.setProperty('--progress',left/30*100)};
+ const renderClock=()=>{const left=Math.max(0,30-Math.floor((Date.now()-turnStarted)/1000));$('#turn-label').textContent=g.taking?'Забирает карты':g.att===me?'Твой ход — атакуй':`Ход: ${P(g.att).name}`;$('#turn-time').textContent=left+'с';$('#turnbar').classList.toggle('warn',left<=5);$('#turnbar').classList.toggle('att',!g.taking);$('#turnbar').classList.toggle('def',!!g.taking);document.querySelector('#opps .active .opp-avatar')?.style.setProperty('--progress',left/30*100)};
  clearInterval(turnTimer);renderClock();turnTimer=setInterval(()=>{if(S?.g===g)renderClock()},1000);
- $('#deck').innerHTML=(g.deck?`<div class="card back b${myBack()} stack"><span class="stack-count">${g.deck}</span></div>${g.tc?card(g.tc,'tc'):''}`:`<div class="ts ${g.trump%3&&g.trump<3?'':''}" style="color:${g.trump===1||g.trump===2?'#ff6b6b':'#fff'}">${SU[g.trump]}</div>`)+`<div class="cnt">${g.deck?'козырь':'козырь'} · бито ${g.discard}</div>`;
- const tk=new Set();
- const collected=previousGame?.g?.table?.length&&!g.table.length&&!g.taking&&previousGame.g.taking;
- const cleared=beatRound;
- if(collected)collectingUntil=Date.now()+1800;
- if(clearTimer&&g.table.length){clearTimeout(clearTimer);clearTimer=null;$('#table').classList.remove('collecting','discarding');clearTimeout(beatTimer);beatTimer=null;beatId=null}
- if((collected||cleared)&&!clearTimer){$('#table').classList.remove('taking');$('#table').classList.add(collected?'collecting':'discarding');clearTimer=setTimeout(()=>{$('#table').innerHTML='';$('#table').classList.remove('collecting','discarding');clearTimer=null},collected?1300:2000)}
- if(!clearTimer&&!cleared){$('#table').classList.toggle('taking',!!g.taking);$('#table').classList.remove('discarding');$('#table').innerHTML=g.table.map((t,ix)=>{tk.add(key(t.a));t.d&&tk.add(key(t.d));
-  return`<div class="pair ${sel&&amDef&&!t.d&&beats(t.a,sel,g.trump)?'tgt':''}" data-i="${ix}">${card(t.a,'',seen.t.has(key(t.a))?'':'nw')}${t.d?card(t.d,'d',seen.t.has(key(t.d))?'':'nw'):''}</div>`}).join('')}
- const hand=[...g.hand].sort((a,b)=>(a.s===g.trump)-(b.s===g.trump)||a.s-b.s||a.r-b.r);
+ $('#deck').innerHTML=(g.deck>1?`<div class="card back b${myBack()} stack" data-rot="-6"><span class="stack-count">${g.deck}</span></div>`:'')+(g.deck?`${mkCard(g.tc,0).outerHTML.replace('class="card"','class="card tc" data-rot="90"')}`:`<div class="ts" style="color:${g.trump===1||g.trump===2?'#ff6b6b':'#fff'}">${SU[g.trump]}</div>`)+`<div class="cap">козырь</div>`;
+ const lockDiscard=anim&&roundEnded&&!took;
+ if(lockDiscard){pileLock=Date.now()+2000;drawPile(prev.discard)}else if(Date.now()>pileLock)drawPile(g.discard);
+ const cur={deck:rectOf($('#deck .stack')||$('#deck .tc')),tc:rectOf($('#deck .tc')),pile:rectOf($('#discard .dstack')),badge:{}};
+ playerIds.forEach(id=>cur.badge[id]=rectOf(badgeEl(id)));
+ const deckR=cur.deck||lastRects?.deck,tcR=cur.tc||lastRects?.tc;
+ // 4. стол
+ const tableEl=$('#table'),oldPairs=new Map([...tableEl.querySelectorAll('.pair')].map(p=>[p.dataset.a,p]));
+ const nowA=new Set(g.table.map(t=>key(t.a))),gone=[...oldPairs].filter(([k])=>!nowA.has(k));
+ if(gone.length){
+  const cards=gone.flatMap(([,p])=>[...p.querySelectorAll('.card')]);
+  if(anim&&roundEnded){
+   if(took&&takerId!==me){cards.forEach((el,i)=>flyAway(el,cur.badge[takerId],{delay:i*70,d:600,flipBack:P(takerId).back,spin:30,onEnd:()=>{lag[takerId]=Math.max(0,(lag[takerId]||0)-1);updateBadge(takerId);pop(badgeEl(takerId),1.3,'rotate(5deg)')}}))}
+   else if(!took){let tot=0;cards.forEach((el,i)=>{tot=Math.max(tot,flyAway(el,cur.pile,{delay:i*60,d:640,spin:(hash(el.dataset.k)%90)-45}))});
+    setTimeout(()=>{pileLock=0;if(S?.g){drawPile(S.g.discard);pop($('#discard .dstack'),1.12)}},tot+30);burst('Бито')}}
+  gone.forEach(([k,p])=>{p.remove();oldPairs.delete(k)})}
+ const newOnes=[];
+ g.table.forEach((t,i)=>{const ak=key(t.a);let p=oldPairs.get(ak);
+  if(!p){p=document.createElement('div');p.className='pair';p.dataset.a=ak;const ra=(hash(ak)%7)-3,rd=(hash(ak+'d')%7)+1;p.style.setProperty('--ra',ra+'deg');p.style.setProperty('--rd',rd+'deg');p.dataset.rd=rd;
+   const a=mkCard(t.a,myBack());a.classList.add('a');a.dataset.rot=ra;p.appendChild(a);newOnes.push({el:a,k:ak,role:'a'})}
+  if(t.d&&!p.querySelector('.d')){const d=mkCard(t.d,myBack());d.classList.add('d');d.dataset.rot=p.dataset.rd;p.appendChild(d);newOnes.push({el:d,k:key(t.d),role:'d'})}
+  if(tableEl.children[i]!==p)tableEl.insertBefore(p,tableEl.children[i]||null);
+  p.classList.toggle('tgt',!!(sel&&amDef&&!t.d&&beats(t.a,sel,g.trump)))});
+ if(anim){
+  const pool=Object.entries(dec).filter(([id])=>id!==me).map(([id,n])=>({id,n}));
+  newOnes.forEach((o,i)=>{const hr=R.hand.get(o.k);
+   if(hr){flyIn(o.el,hr,{d:480});return}
+   const who=(o.role==='d'&&pool.find(x=>x.id===g.def&&x.n>0))||pool.find(x=>x.n>0);
+   if(who){who.n--;flyIn(o.el,cur.badge[who.id],{d:560,flip:true,fromBack:P(who.id).back,delay:i*90})}
+   else flyIn(o.el,{cx:innerWidth/2,cy:0,w:20,rot:0},{d:480})});
+  oldPairs.forEach((p,k)=>{const b=R.pairs.get(k);if(!b)return;const n=p.getBoundingClientRect(),dx=b.left-n.left,dy=b.top-n.top;if(Math.abs(dx)+Math.abs(dy)>2)p.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:380,easing:EASE})})}
+ // 5. рука
+ const handEl=$('#hand'),hand=[...g.hand].sort((a,b)=>(a.s===g.trump)-(b.s===g.trump)||a.s-b.s||a.r-b.r);
  if(sel&&!hand.some(c=>key(c)===key(sel)))sel=null;
- const defMode=amDef&&!g.taking;
- $('#hand').innerHTML=hand.map(c=>{const k=key(c),ok=defMode?g.table.some(t=>!t.d&&beats(t.a,c,g.trump))||g.tr.includes(k):g.th.includes(k);
-  return card(c,`${ok?'ok':'dim'} ${sel&&key(sel)===k?'sel':''}`,seen.h.has(k)?'':'nh')}).join('');
- $('#hand').dataset.count=hand.length;
- show('game');
- const handEl=$('#hand'),fanCards=[...handEl.querySelectorAll('.card')],handWidth=handEl.clientWidth||innerWidth,fanWidth=fanCards[0]?.offsetWidth||70,fanSpace=Math.max(120,handWidth-56),fanStep=fanCards.length>1?Math.max(4,Math.min(fanWidth*.5,(fanSpace-fanWidth)/(fanCards.length-1))):0,fanSpread=Math.min(22,Math.max(9,(fanCards.length-1)*2.8)),fanRaw=fanWidth+Math.max(0,fanCards.length-1)*fanStep,fanScale=Math.min(1,Math.max(.78,(handWidth-28)/Math.max(1,fanRaw)));
- const mobileFan=matchMedia('(max-width:430px)').matches,visualW=fanWidth*fanScale,visualStep=fanStep*fanScale,visualRaw=visualW+Math.max(0,fanCards.length-1)*visualStep,visualStart=(handWidth-visualRaw)/2;
- const selectedIndex=sel?hand.findIndex(c=>key(c)===key(sel)):-1;
- fanCards.forEach((el,i)=>{const mid=(fanCards.length-1)/2,offset=i-mid;el.classList.add('fan-card');el.style.setProperty('--fan-gap',i?`${fanStep-fanWidth}px`:'0px');el.style.setProperty('--fan-angle',`${fanCards.length>1?offset/(fanCards.length-1)*fanSpread:0}deg`);el.style.setProperty('--fan-y',`${Math.abs(offset)/(Math.max(1,fanCards.length-1))*10}px`);el.style.setProperty('--fan-scale',fanScale);el.style.zIndex=i===selectedIndex+1?'40':i===selectedIndex?'30':String(i+1);if(mobileFan){el.style.left=`${visualStart+(visualW-fanWidth)/2+i*visualStep}px`;el.style.bottom='4px'}});
- seen={h:new Set(hand.map(key)),t:tk};
+ const keys=new Set(hand.map(key));
+ handEls.forEach((el,k)=>{if(!keys.has(k)){el.remove();handEls.delete(k)}});
+ const added=[],defMode=amDef&&!g.taking;
+ hand.forEach(c=>{const k=key(c);let el=handEls.get(k);if(!el){el=mkCard(c,myBack());el.classList.add('nt');handEls.set(k,el);handEl.appendChild(el);added.push(el)}
+  const ok=defMode?g.table.some(t=>!t.d&&beats(t.a,c,g.trump))||g.tr.includes(k):g.th.includes(k);
+  el.classList.toggle('ok',ok);el.classList.toggle('dim',!ok);el.classList.toggle('sel',!!sel&&key(sel)===k)});
+ const n=hand.length;
+ if(n){const W=handEl.clientWidth||innerWidth,cw=handEls.get(key(hand[0])).offsetWidth,pad=12,step=n>1?Math.max(6,Math.min(cw*.64,(W-cw-pad*2)/(n-1))):0,x0=(W-(cw+(n-1)*step))/2,spread=Math.min(28,5+n*2.4);
+  hand.forEach((c,i)=>{const el=handEls.get(key(c)),t=n>1?i/(n-1)*2-1:0,a=t*spread/2;el.style.left=(x0+i*step)+'px';el.style.setProperty('--a',a+'deg');el.style.setProperty('--y',(t*t*14)+'px');el.dataset.rot=a;el.style.zIndex=sel&&key(sel)===key(c)?60:i+1})}
+ if(anim)added.forEach((el,idx)=>{const k=el.dataset.k,tr=R.table.get(k);
+  if(tr)flyIn(el,tr,{d:560,delay:idx*70});
+  else if(prev?.tc&&key(prev.tc)===k&&tcR)flyIn(el,tcR,{d:650,delay:base+idx*110});
+  else if(deckR)flyIn(el,deckR,{d:620,flip:true,fromBack:myBack(),delay:fresh?idx*np*70:base+idx*110})});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>added.forEach(e=>e.classList.remove('nt'))));
+ // 6. «карты из колоды» к соперникам
+ if(anim)playerIds.forEach((id,j)=>{const nn=Math.max(0,(inc[id]||0)-(id===takerId?takenN:0));
+  for(let k=0;k<nn;k++)ghost(deckR,cur.badge[id],{back:myBack(),delay:fresh?(k*np+j+1)*70:base+k*110+j*50,onEnd:()=>{lag[id]=Math.max(0,(lag[id]||0)-1);updateBadge(id);pop(badgeEl(id),1.3,'rotate(5deg)')}})});
+ lastRects={deck:cur.deck||lastRects?.deck,tc:cur.tc||lastRects?.tc};
+ // 7. статус и кнопки
  const nm=id=>esc(P(id).name);let st='';
  const selectedTargets=sel?g.table.map((t,i)=>({t,i})).filter(x=>!x.t.d&&beats(x.t.a,sel,g.trump)):[];
- if(Date.now()<collectingUntil)st='Забираю карты…';
- else if(g.finishing&&g.taking)st='Забираю карты…';
+ if(g.finishing&&g.taking)st='Забираю карты…';
  else if(g.finishing)st='Отбой — карты уходят со стола…';
  else if(out)st='Ты вышел 🎉 Смотри, кто останется дураком';
  else if(me===g.att&&!g.table.length)st='Твой ход — атакуй';
@@ -327,30 +330,26 @@ function renderGame(){const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.id
  else st=g.table.length?(und?'Можно подкинуть карту того же ранга':'Подкинь или жми «Бито»'):`Ходит ${nm(g.att)}`;
  $('#status').innerHTML=st;$('#status').classList.toggle('taking',!!g.taking);
  $('#table-hint').textContent=amDef&&sel&&selectedTargets.length>1?'Выбери карту, которую побить':'';$('#table-hint').classList.toggle('on',amDef&&sel&&selectedTargets.length>1);
- const active=(!out&&(me===g.att||amDef||(!g.passed.includes(me)&&g.table.length)));$('#action-panel').classList.toggle('live',active);
- $('#action-head').innerHTML=active?`<span>●</span><span>${amDef?(g.taking?'Твой ход — взять':'Твой ход — защита'):(me===g.att?'Твой ход — атака':'Можно подкинуть')}</span>`:'<span>●</span><span class="turn-copy">Ход соперника</span>';
- const b=[];
- const canDef=defMode&&sel&&g.table.some(t=>!t.d&&beats(t.a,sel,g.trump));
- const canTr=defMode&&g.cfg.tr&&sel&&g.tr.includes(key(sel));
+ const b=[],canDef=defMode&&sel&&g.table.some(t=>!t.d&&beats(t.a,sel,g.trump)),canTr=defMode&&g.cfg.tr&&sel&&g.tr.includes(key(sel));
  if(canDef&&selectedTargets.length===1)b.push(['def','Побить','']);
  if(defMode&&und&&!canTr)b.push(['take','Взять','danger']);
  if(canTr)b.push(['tr','Перевести','alt']);
  if(!amDef&&!out&&g.table.length&&!g.passed.includes(me))b.push(['pass',g.taking?'Бито':und?'Пас':'Бито','']);
- $('#acts').innerHTML=b.map(([a,l,c])=>`<button class="btn ${c}" data-a="${a}">${l}</button>`).join('');
+ const sig=b.map(x=>x.join(':')).join();const acts=$('#acts');
+ if(acts.dataset.sig!==sig){acts.dataset.sig=sig;acts.innerHTML=b.map(([a,l,c])=>`<button class="btn ${c}" data-a="${a}">${l}</button>`).join('')}
  $('#action-panel').classList.toggle('empty',b.length===0);
- const compactAction=b.length===1&&(b[0][0]==='pass'||b[0][0]==='take');$('#action-panel').classList.toggle('compact',compactAction);
- $('#take-card').hidden=!(defMode&&und);
  const e=$('#end');
- if(g.over){e.classList.add('on');e.innerHTML=`<h2>${g.loser===me?'Ты — дурак! 🤡':g.loser?'Дурак — '+nm(g.loser)+' 🤡':'Ничья'}</h2><button class="btn" id="again">Ещё раз</button>`;$('#again').onclick=()=>{send({t:'again'})}}
+ if(g.over){if(!e.classList.contains('on')){e.classList.add('on');e.innerHTML=`<h2>${g.loser===me?'Ты — дурак! 🤡':g.loser?'Дурак — '+nm(g.loser)+' 🤡':'Ничья'}</h2><button class="btn" id="again">Ещё раз</button>`;$('#again').onclick=()=>{send({t:'again'})}}}
  else e.classList.remove('on');
- previousGame=S;show('game')}
+ previousGame=S}
 $('#hand').onclick=e=>{const el=e.target.closest('.card');if(!el||!S?.g)return;
  const g=S.g,c=g.hand.find(x=>key(x)===el.dataset.k);if(!c)return;hap();
  if(S.me===g.def&&!g.taking){const targets=g.table.map((t,i)=>({t,i})).filter(x=>!x.t.d&&beats(x.t.a,c,g.trump));const transfer=g.cfg.tr&&g.tr.includes(key(c));if(targets.length===1&&!transfer){send({t:'defend',c,i:targets[0].i});sel=null}else{sel=sel&&key(sel)===key(c)?null:c;renderGame()}}
  else if(g.th.includes(key(c)))send({t:'attack',c});else toast('Этой картой сейчас не пойти')};
-$('#table').onclick=e=>{const p=e.target.closest('.pair');if(p&&sel&&S.g.def===S.me){const i=+p.dataset.i,t=S.g.table[i];
- if(!t.d&&beats(t.a,sel,S.g.trump)){send({t:'defend',c:sel,i});sel=null;hap()}else toast('Не бьёт эту карту')}};
+$('#table').onclick=e=>{const p=e.target.closest('.pair');if(p&&sel&&S.g.def===S.me){const i=[...$('#table').children].indexOf(p),t=S.g.table[i];
+ if(t&&!t.d&&beats(t.a,sel,S.g.trump)){send({t:'defend',c:sel,i});sel=null;hap()}else toast('Не бьёт эту карту')}};
 $('#acts').onclick=e=>{const a=e.target.dataset.a;if(!a)return;hap();
  if(a==='tr'){send({t:'transfer',c:sel});sel=null}else if(a==='def'){const i=S.g.table.findIndex(t=>!t.d&&beats(t.a,sel,S.g.trump));if(i>=0){send({t:'defend',c:sel,i});sel=null}}else send({t:a})};
+addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(S?.g&&$('#game').classList.contains('on'))renderGame()},120)});
 function render(){S.g?renderGame():renderLobby()}
 </script></body></html>
