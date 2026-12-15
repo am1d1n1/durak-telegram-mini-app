@@ -345,7 +345,7 @@ function renderGame(){
 $('#hand').onclick=e=>{const el=e.target.closest('.card');if(!el||!S?.g)return;
  const g=S.g,c=g.hand.find(x=>key(x)===el.dataset.k);if(!c)return;hap();
  if(S.me===g.def&&!g.taking){const targets=g.table.map((t,i)=>({t,i})).filter(x=>!x.t.d&&beats(x.t.a,c,g.trump));const transfer=g.cfg.tr&&g.tr.includes(key(c));if(targets.length===1&&!transfer){send({t:'defend',c,i:targets[0].i});sel=null}else{sel=sel&&key(sel)===key(c)?null:c;renderGame()}}
- else if(g.th.includes(key(c)))send({t:'attack',c});else toast('Этой картой сейчас не пойти')};
+ else if(g.th.includes(key(c))){if(sel&&key(sel)===key(c)){send({t:'attack',c});sel=null}else{sel=c;renderGame()}}else toast('Этой картой сейчас не пойти')};
 $('#table').onclick=e=>{const p=e.target.closest('.pair');if(p&&sel&&S.g.def===S.me){const i=[...$('#table').children].indexOf(p),t=S.g.table[i];
  if(t&&!t.d&&beats(t.a,sel,S.g.trump)){send({t:'defend',c:sel,i});sel=null;hap()}else toast('Не бьёт эту карту')}};
 $('#acts').onclick=e=>{const a=e.target.dataset.a;if(!a)return;hap();
