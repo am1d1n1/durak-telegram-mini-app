@@ -89,7 +89,7 @@ function botStep(R){const b=botOf(R),g=R.g;if(!b||!g||g.over||R.botTimer)return;
 
 function view(R,me){
  const v={base,me,room:R.id,lobby:{players:R.players.map(p=>({id:p.id,name:p.name,photo:p.photo||'',back:p.back||0,on:!!p.ws||!!p.bot,bot:!!p.bot})),host:R.host,botRoom:!!R.botRoom,cfg:R.cfg}};
- const g=R.g;if(!g)return v;const hand=g.hands[me]||[];
+ const g=R.g;if(!g)return v;v.reaction=R.reaction||null;const hand=g.hands[me]||[];
  v.g={cfg:g.cfg,trump:g.trump,tc:g.deck.length?g.deck[0]:null,deck:g.deck.length,discard:g.discard,order:g.order,
   cnt:Object.fromEntries(g.order.map(i=>[i,g.hands[i].length])),out:g.out,att:g.att,def:g.def,table:g.table,
   taking:g.taking,finishing:!!g.finishing,passed:g.passed,over:g.over,loser:g.loser,hand,
@@ -118,6 +118,7 @@ wss.on('connection',ws=>{let R,me;
   const card=()=>g?.hands[me]?.find(x=>x.r===m.c?.r&&x.s===m.c?.s);
   const drop=k=>g.hands[me].splice(g.hands[me].indexOf(k),1);
   switch(m.t){
+   case'reaction':{const emojis=['❤︎','❤️','😂','👍','😮','😡','👏'];if(g&&emojis.includes(m.e)){R.reaction={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),emoji:m.e,from:me}}break}
    case'back':p.back=+m.b||0;break;
    case'keep':R.keep=true;break;
    case'cfg':if(!g&&me===R.host){if([36,52].includes(m.deck))R.cfg.deck=m.deck;

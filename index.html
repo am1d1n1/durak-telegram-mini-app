@@ -139,6 +139,12 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 <div id="status"></div><div id="hand"></div>
 <div id="end"></div></div>
 <div id="fx"></div><div id="modal" class="modal"><div class="mbox" id="mbox"></div></div><div id="toast"></div>
+<style>
+.emotion-button{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 6px);z-index:12;width:34px;height:34px;border:1px solid #ffffff44;border-radius:50%;background:#031c13aa;color:#fff;font:22px/1 system-ui;cursor:pointer;display:none}.emotion-button:active{transform:scale(.9)}
+#emotions{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 46px);z-index:13;display:flex;gap:4px;padding:6px;border:1px solid #ffffff33;border-radius:16px;background:#031c13ee;box-shadow:0 5px 18px #0007;animation:emotionIn .18s ease both}#emotions[hidden]{display:none}#emotions button{width:36px;height:36px;border:0;border-radius:11px;background:#ffffff14;font:22px/1 system-ui;cursor:pointer}#emotions button:active{transform:scale(.86);background:#ffffff30}@keyframes emotionIn{from{opacity:0;transform:translateY(-6px) scale(.9)}}
+.reaction-fx{position:fixed;left:50%;top:42%;z-index:155;font:52px/1 system-ui;pointer-events:none;filter:drop-shadow(0 5px 8px #0008)}
+</style>
+<button class="emotion-button" id="emotion-button" aria-label="Эмоции">🙂</button><div id="emotions" hidden></div>
 <script>
 const $=s=>document.querySelector(s),tg=window.Telegram?.WebApp,tgVersion=Number(tg?.version||0);
 tg&&(tg.ready(),tg.expand(),tgVersion>=6.1&&(tg.setHeaderColor?.('#06281b'),tg.setBackgroundColor?.('#06281b')));
@@ -235,14 +241,15 @@ const pop=(el,s=1.3,base='')=>{if(RM||!el||!el.animate)return;el.animate([{trans
 function burst(t){if(RM)return;const e=document.createElement('div');e.className='burst';e.textContent=t;$('#fx').appendChild(e);
  e.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.1)',offset:.25},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.7},{opacity:0,transform:'translate(-50%,-70%) scale(1)'}],{duration:950,easing:'ease-out'}).onfinish=()=>e.remove()}
 // ---- состояние отрисовки ----
-let handEls=new Map(),lag={},lastRects=null,pileLock=0,resizeT=null;
-function resetGameDom(){handEls=new Map();$('#hand').innerHTML='';$('#table').innerHTML='';$('#fx').innerHTML='';lag={};lastRects=null;pileLock=0}
+let handEls=new Map(),lag={},lastRects=null,pileLock=0,resizeT=null,lastReaction='';
+function resetGameDom(){handEls=new Map();$('#hand').innerHTML='';$('#table').innerHTML='';$('#fx').innerHTML='';$('#emotions').hidden=true;$('#emotion-button').style.display='none';lag={};lastRects=null;pileLock=0;lastReaction=''}
 const badgeEl=id=>document.querySelector(`.opp[data-id="${id}"] .card-count`);
 function updateBadge(id){const b=badgeEl(id);if(b&&S?.g)b.textContent=S.g.out.includes(id)?'✓':Math.max(0,(S.g.cnt[id]||0)-(lag[id]||0))}
 function drawPile(n){const el=$('#discard');if(!el)return;const k=n?Math.min(6,Math.ceil(n/4)):0;
  el.innerHTML=`<div class="dstack">${k?Array.from({length:k},(_,i)=>{const r=(hash('p'+i)%34)-17,x=(hash('x'+i)%9)-4,y=(hash('y'+i)%7)-3;return`<div class="card back b${myBack()}" data-rot="${r}" style="transform:translate(${x}px,${y}px) rotate(${r}deg)"></div>`}).join(''):'<div class="dslot"></div>'}</div><div class="cap">бито ${n}</div>`}
+function showReaction(r){if(!r||r.id===lastReaction)return;lastReaction=r.id;const e=document.createElement('div');e.className='reaction-fx';e.textContent=r.emoji;$('#fx').appendChild(e);if(RM){e.remove();return}e.animate([{opacity:0,transform:'translate(-50%,20px) scale(.55) rotate(-10deg)'},{opacity:1,transform:'translate(-50%,0) scale(1.15) rotate(4deg)',offset:.28},{opacity:1,transform:'translate(-50%,-24px) scale(1) rotate(-3deg)',offset:.7},{opacity:0,transform:'translate(-50%,-90px) scale(.8) rotate(8deg)'}],{duration:1500,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>e.remove()}
 function renderGame(){
- const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.id===id)||{name:'?',back:0};
+ const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.id===id)||{name:'?',back:0};showReaction(S.reaction);$('#emotion-button').style.display='block';
  const same=previousGame===S,prev=!same&&previousGame?.g?previousGame.g:null,fresh=!same&&!!previousGame&&!previousGame.g,anim=!RM&&(!!prev||fresh);
  preload(g.cfg.deck);show('game');
  // 1. снимок «до»
@@ -350,6 +357,8 @@ $('#table').onclick=e=>{const p=e.target.closest('.pair');if(p&&sel&&S.g.def===S
  if(t&&!t.d&&beats(t.a,sel,S.g.trump)){send({t:'defend',c:sel,i});sel=null;hap()}else toast('Не бьёт эту карту')}};
 $('#acts').onclick=e=>{const a=e.target.dataset.a;if(!a)return;hap();
  if(a==='tr'){send({t:'transfer',c:sel});sel=null}else if(a==='def'){const i=S.g.table.findIndex(t=>!t.d&&beats(t.a,sel,S.g.trump));if(i>=0){send({t:'defend',c:sel,i});sel=null}}else send({t:a})};
+const reactionChoices=['❤️','😂','👍','😮','😡','👏'];$('#emotions').innerHTML=reactionChoices.map(e=>`<button type="button" data-e="${e}" aria-label="${e}">${e}</button>`).join('');
+$('#emotion-button').onclick=()=>{$('#emotions').hidden=!$('#emotions').hidden};$('#emotions').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;send({t:'reaction',e:b.dataset.e});$('#emotions').hidden=true};
 addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(S?.g&&$('#game').classList.contains('on'))renderGame()},120)});
 function render(){S.g?renderGame():renderLobby()}
 </script></body></html>
