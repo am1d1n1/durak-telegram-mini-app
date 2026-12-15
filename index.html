@@ -187,6 +187,7 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
  #hand .card:not(.sel):hover{transform:translateY(-12px) scale(1.035) rotate(0deg)}
 }
 #hand .card.fan-card{margin-left:var(--fan-gap);transform:rotate(var(--fan-angle)) translateY(var(--fan-y)) scale(var(--fan-scale,1))}
+#hand .card.fan-card:nth-child(2){z-index:100!important}
 #hand .card.fan-card:not(.sel):hover{transform:translateY(-14px) scale(calc(var(--fan-scale,1)*1.04)) rotate(0deg);z-index:20}
 #hand .card.fan-card{transition:none}
 #hand .card.fan-card.nh{animation:none}
