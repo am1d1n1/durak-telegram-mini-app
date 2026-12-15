@@ -149,6 +149,24 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 .style-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 15px}.style-choice{border:1px solid #ffffff35;border-radius:12px;background:#06281b99;color:#fff;padding:9px;cursor:pointer;text-align:center}.style-choice.sel{border-color:var(--gold);background:#f1c46a18}.style-choice b{display:block;margin-top:5px;color:var(--gold)}.style-demo{height:48px;display:flex;align-items:center;justify-content:center;gap:3px;font-weight:900}.style-demo span{display:grid;place-items:center;width:31px;height:43px;border-radius:4px;background:#fff;color:#15151a;box-shadow:0 1px 3px #0008;font-size:19px}.style-demo .red{color:#c8182a}.style-demo.pictures img{width:31px;height:43px;object-fit:fill;border-radius:3px;box-shadow:0 1px 3px #0008}
 #turnbar.warn .turn-time{color:#ff8b7e;background:#6b211b99}
 @media(max-width:390px){#game .opp{padding-left:1px;padding-right:1px}#game .opp .player-name{font-size:9px;line-height:10px}}
+@media(max-width:430px){
+ #game{padding-left:8px;padding-right:8px}
+ #game #opps{gap:7px;min-height:76px;padding-top:6px}
+ #game .opp{height:72px;padding-top:4px;gap:4px}
+ #game .opp .opp-avatar{width:36px;height:36px}
+ #game .opp.active .opp-avatar{width:40px;height:40px;padding:4px}
+ #game .opp.active .opp-avatar .av-img,#game .opp.active .opp-avatar .av{width:32px;height:32px}
+ #game .opp .player-name{font-size:11px;line-height:12px}
+ #game .opp .player-role{font-size:10px;line-height:11px}
+ #game .opp .card-count{right:calc(50% - 30px);width:27px;height:36px;font-size:13px}
+ #turnbar{height:36px;flex-basis:36px;font-size:15px;gap:9px}
+ #turnbar .turn-time{font-size:14px;min-width:38px;padding:4px 8px}
+ #status{font-size:15px;min-height:28px}
+ #hand{--cw:clamp(61px,18vw,78px);padding-top:30px;min-height:calc(var(--cw)*1.42 + 40px)}
+ #hand .card{margin-left:calc(var(--cw)*-.2)}
+ #hand .card:not(.sel):hover{transform:translateY(-12px) scale(1.035)}
+ #action-panel.compact .btn{min-width:92px;padding:9px 16px;font-size:14px}
+}
 </style></head><body>
 <div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%">♠</span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55">♥</span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55">♦</span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s">♣</span>
 <h1>Дурак</h1><p class="sub">Карточный стол прямо в чате</p>
