@@ -168,7 +168,7 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
  #action-panel.compact .btn{min-width:92px;padding:9px 16px;font-size:14px}
  #mid{gap:2px;justify-content:flex-start}
  #deck{width:calc(var(--cw)*1.9);margin-left:-5px;margin-right:0;transform:translateX(-2px)}
- #hand{justify-content:center;overflow:hidden;padding-left:4px;padding-right:4px}
+ #hand{justify-content:center;overflow:hidden;padding-left:20px;padding-right:20px}
  #hand .card{margin-left:calc(var(--cw)*-.56);transform-origin:50% 100%}
  #hand .card:first-child{margin-left:0}
  #hand .card:nth-child(1){transform:rotate(-10deg) translateY(8px)}
@@ -301,7 +301,7 @@ function renderGame(){const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.id
  $('#hand').innerHTML=hand.map(c=>{const k=key(c),ok=defMode?g.table.some(t=>!t.d&&beats(t.a,c,g.trump))||g.tr.includes(k):g.th.includes(k);
   return card(c,`${ok?'ok':'dim'} ${sel&&key(sel)===k?'sel':''}`,seen.h.has(k)?'':'nh')}).join('');
  $('#hand').dataset.count=hand.length;
- const fanCards=[...$('#hand').querySelectorAll('.card')],fanWidth=parseFloat(getComputedStyle($('#hand')).getPropertyValue('--cw'))||70,fanSpace=Math.max(120,innerWidth-16),fanStep=fanCards.length>1?Math.max(6,Math.min(fanWidth*.5,(fanSpace-fanWidth)/(fanCards.length-1))):0,fanSpread=Math.min(34,Math.max(14,(fanCards.length-1)*4.5));
+ const fanCards=[...$('#hand').querySelectorAll('.card')],fanWidth=parseFloat(getComputedStyle($('#hand')).getPropertyValue('--cw'))||70,fanSpace=Math.max(120,innerWidth-56),fanStep=fanCards.length>1?Math.max(4,Math.min(fanWidth*.5,(fanSpace-fanWidth)/(fanCards.length-1))):0,fanSpread=Math.min(28,Math.max(12,(fanCards.length-1)*3.5));
  fanCards.forEach((el,i)=>{const mid=(fanCards.length-1)/2,offset=i-mid;el.classList.add('fan-card');el.style.setProperty('--fan-gap',i?`${fanStep-fanWidth}px`:'0px');el.style.setProperty('--fan-angle',`${fanCards.length>1?offset/(fanCards.length-1)*fanSpread:0}deg`);el.style.setProperty('--fan-y',`${Math.abs(offset)/(Math.max(1,fanCards.length-1))*12}px`)});
  seen={h:new Set(hand.map(key)),t:tk};
  const nm=id=>esc(P(id).name);let st='';
