@@ -163,11 +163,16 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 #end{display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:max(20px,env(safe-area-inset-top)) 18px 20px;overflow-y:auto;background:#000e}#end.on{display:flex}#end>:first-child{margin-top:auto}#end>:last-child{margin-bottom:auto}
 .rank{color:var(--gold);font-weight:800;letter-spacing:.5px}.roast{opacity:.8;margin:0;max-width:280px}.bl{margin:0}
 .podium{list-style:none;padding:0;margin:4px 0;display:flex;flex-direction:column;gap:4px;min-width:210px}.podium li{display:flex;gap:10px;padding:6px 12px;background:#ffffff14;border-radius:10px;font-weight:700}.podium li.lose{background:#ff665e33}
-#g21 .list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px 0;--cw:clamp(38px,11vw,52px)}
-.p21{background:var(--panel);border:2px solid #ffffff22;border-radius:14px;padding:8px 10px}.p21.turn{border-color:var(--gold)}.p21.win{border-color:#4be37a}
-.p21 .top{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700}.p21 .top b{margin-left:auto;color:var(--gold);font-size:17px}.av21 .av,.av21 .av-img{width:26px;height:26px;font-size:13px}
-.cards21{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px}.p21.me{--cw:clamp(56px,17vw,80px)}
-#acts21{display:flex;gap:10px;justify-content:center;flex:none;padding:6px 0}#acts21 .btn{flex:1;max-width:170px}#st21{text-align:center;font-weight:700;min-height:24px}
+#g21{--hcw:calc(clamp(64px,19vw,92px)*var(--zs));--tw:calc(clamp(46px,13vw,66px)*var(--zs));padding-left:8px;padding-right:8px}
+#opps21{display:flex;justify-content:center;gap:4px;padding:6px 0;min-height:126px}
+.p21{flex:1 1 0;min-width:0;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;text-align:center}
+.av21{width:36px;height:36px;border-radius:50%}.av21 .av,.av21 .av-img{width:100%;height:100%}.p21.turn .av21{box-shadow:0 0 0 3px var(--gold)}.p21.win b{color:#4be37a}
+.p21 b{color:var(--gold);font-size:13px}.fan21{display:flex;justify-content:center;padding-left:calc(var(--cw)*.55)}.fan21 .card{margin-left:calc(var(--cw)*-.55)}.p21 .fan21{--cw:calc(var(--tw)*.7)}
+#center21{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#deck21{position:relative;--cw:var(--tw)}#deck21 span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;text-shadow:0 2px 4px #000}
+#dealer21{--cw:var(--tw);text-align:center;font-size:13px}#st21{text-align:center;font-weight:700}#me21{text-align:center;font-weight:700;font-size:14px}
+#hand21{position:relative;flex:none;height:calc(var(--hcw)*1.4 + 40px)}#hand21 .card{--cw:var(--hcw);position:absolute;bottom:14px;transform:translateY(var(--y,0px)) rotate(var(--a,0deg))}
+#acts21{display:flex;gap:8px;justify-content:center;flex:none;min-height:48px}#acts21 .btn{flex:1;max-width:150px;padding:11px 6px;font-size:15px}
 </style></head><body>
 <div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%">♠</span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55">♥</span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55">♦</span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s">♣</span>
 <h1>Дурак</h1><p class="sub">Карточный стол прямо в чате</p>
@@ -179,14 +184,14 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 <div class="panel"><h3>Игроки</h3><div id="pl"></div></div>
 <div class="panel bot-controls" id="bot-controls" hidden><h3>Боты</h3><div class="seg" id="bot-diff"><button data-diff="easy" class="on">Легко</button><button data-diff="normal">Нормально</button><button data-diff="hard">Сложно</button></div><div class="bot-actions"><button class="btn alt" id="add-bot">Добавить бота</button><button class="btn danger" id="remove-bot">Убрать</button></div></div>
 <div class="panel" id="score-panel" hidden><div id="score"></div></div>
-<div class="panel"><h3>Правила стола</h3><div class="seg" id="s-game"></div><div class="seg" id="s-deck"></div><div class="seg" id="s-open"></div><div class="seg" id="s-gold"></div><div class="seg" id="s-tr"></div><div class="seg" id="s-thr"></div></div>
+<div class="panel"><h3>Правила стола</h3><div class="seg" id="s-game"></div><div class="seg" id="s-mode"></div><div class="seg" id="s-deck"></div><div class="seg" id="s-open"></div><div class="seg" id="s-gold"></div><div class="seg" id="s-target"></div><div class="seg" id="s-bet"></div><div class="seg" id="s-sec"></div><div class="seg" id="s-tr"></div><div class="seg" id="s-thr"></div></div>
 <div class="lobby-spacer"></div><div class="col lobby-actions" style="width:100%"><button class="btn alt" id="back-lobby">Назад</button><button class="btn alt" id="inv">Пригласить друзей</button><button class="btn" id="go">Начать игру</button></div></div>
 
 <div id="game" class="scr"><div id="toolbar"><button class="tbtn" id="emotion-button" aria-label="Эмоции">🙂</button><button class="tbtn" id="bet-button" aria-label="Ставка на дурака">🎯</button><button class="tbtn" id="cfg-button" aria-label="Настройки">⚙️</button><button class="tbtn exit-game" id="leave-game" aria-label="Выйти из стола">×</button></div><div id="opps"></div><div id="turnbar"><span class="turn-dot"></span><b id="turn-label">Ход</b><span class="turn-time" id="turn-time">30с</span></div>
 <div id="mid"><div id="side"><div id="deck"></div><div id="discard"></div></div><div id="table"></div><div id="table-hint"></div><aside id="action-panel"><div id="action-head">Ход</div><div id="acts"></div></aside></div>
 <div id="status"></div><div id="hand"></div>
 <div id="end"></div></div>
-<div id="g21" class="scr"><div id="toolbar" style="justify-content:flex-start"><button class="tbtn" id="emo21" aria-label="Эмоции">🙂</button><button class="tbtn" id="cfg21" aria-label="Настройки">⚙️</button><button class="tbtn exit-game" id="leave21" aria-label="Выйти из стола">×</button></div><div class="list" id="list21"></div><div id="st21"></div><div id="acts21"></div></div>
+<div id="g21" class="scr"><div id="toolbar" style="justify-content:flex-start"><button class="tbtn" id="emo21" aria-label="Эмоции">🙂</button><button class="tbtn" id="cfg21" aria-label="Настройки">⚙️</button><button class="tbtn exit-game" id="leave21" aria-label="Выйти из стола">×</button></div><div id="opps21"></div><div id="center21"><div id="dealer21"></div><div id="deck21"></div><div id="st21"></div></div><div id="me21"></div><div id="hand21"></div><div id="acts21"></div></div>
 <div id="fx"></div><div id="modal" class="modal"><div class="mbox" id="mbox"></div></div><div id="toast"></div>
 <style>
 </style>
@@ -227,7 +232,7 @@ $('#room-code').addEventListener('input',()=>roomInputChanged=true);
 $('#resume').onclick=()=>{room=cleanRoom(localStorage.savedRoom);botMode=localStorage.savedMode==='bot';botDiff=localStorage.savedDiff||'normal';roomInputChanged=false;$('#room-code').value=room;$('#room-entry').style.display=botMode?'none':'';joined=true;conn()};
 $('#play').onclick=()=>{let typed=cleanRoom($('#room-code').value);if(!roomInputChanged&&!tg?.initDataUnsafe?.start_param&&!location.search.includes('room=')){typed=Math.random().toString(36).slice(2,10);$('#room-code').value=typed}if(typed)room=typed;botMode=false;localStorage.roomMode='normal';localStorage.room=room;roomInputChanged=false;$('#room-entry').style.display='';joined=true;conn()};
 $('#leave-game').onclick=askExit;$('#back-lobby').onclick=askExit;
-$('#rl').onclick=()=>modal(myGame()==='21'?`<h3>Правила 21</h3>Каждый получает 2 карты и по очереди берёт «Ещё» или говорит «Хватит». Выигрывает тот, кто ближе к 21 без перебора.<br><br><b>36 карт:</b> В — 2, Д — 3, К — 4, Т — 11.<br><b>52 карты:</b> В, Д, К — 10, Т — 11 или 1.<br>Только с друзьями, от 2 до 6 игроков. На ход 30 секунд.`:`<h3>Правила</h3>Цель — не остаться с картами последним. Козырь бьёт любую некозырную масть. Бьёшь картой той же масти старше или козырем.<br><br><b>Подкидной:</b> атакующий ходит, остальные подкидывают карты тех же рангов, что уже лежат на столе (до 6 и не больше, чем карт у защитника).<br><b>Переводной:</b> пока ты ещё ничего не отбил, можно перевести — положи карту того же ранга, защищаться будет следующий (если у него хватает карт).<br><b>Подкидывают:</b> все игроки или только атакующий и сосед защитника.<br>«Взять» — забираешь все карты, остальные могут ещё подкинуть. После раунда добираем до 6, начиная с атакующего.`);
+$('#rl').onclick=()=>modal(myGame()==='21'?`<h3>Правила 21</h3>Каждый получает 2 карты и по очереди берёт «Ещё» или говорит «Хватит». Выигрывает тот, кто ближе к 21 без перебора.<br><br><b>36 карт:</b> В — 2, Д — 3, К — 4, Т — 11.<br><b>52 карты:</b> В, Д, К — 10, Т — 11 или 1.<br><br><b>Блэкджек:</b> все играют против дилера (52 карты). Дилер добирает до 17. Блэкджек платит 3:2, «×2» удваивает ставку и даёт одну карту. Фишки игровые, на старте 1000.<br>Только с друзьями, от 2 до 6 игроков.`:`<h3>Правила</h3>Цель — не остаться с картами последним. Козырь бьёт любую некозырную масть. Бьёшь картой той же масти старше или козырем.<br><br><b>Подкидной:</b> атакующий ходит, остальные подкидывают карты тех же рангов, что уже лежат на столе (до 6 и не больше, чем карт у защитника).<br><b>Переводной:</b> пока ты ещё ничего не отбил, можно перевести — положи карту того же ранга, защищаться будет следующий (если у него хватает карт).<br><b>Подкидывают:</b> все игроки или только атакующий и сосед защитника.<br>«Взять» — забираешь все карты, остальные могут ещё подкинуть. После раунда добираем до 6, начиная с атакующего.`);
 function seg(el,opts,cur,fn,host){$(el).innerHTML=opts.map(([v,l])=>`<button class="${v===cur?'on':''}" ${host?'':'disabled'}>${l}</button>`).join('');
  [...$(el).children].forEach((b,i)=>b.onclick=()=>fn(opts[i][0]))}
 function renderLobby(){const L=S.lobby,host=L.host===S.me;sel=null;resetGameDom();previousGame=S;
@@ -237,8 +242,12 @@ function renderLobby(){const L=S.lobby,host=L.host===S.me;sel=null;resetGameDom(
  const c=L.cfg;$('#score-panel').hidden=!Object.keys(S.score||{}).length;$('#score').innerHTML=scoreHTML(S.score||{});
  if(c.game==='21'){const rows=Object.values(S.score21||{}).sort((a,b)=>b.win-a.win);$('#score-panel').hidden=!rows.length;$('#score').innerHTML=`<div class="sc"><div class="sc-h">Табло 21</div>${rows.map(r=>`<div class="sc-r"><b>${esc(r.name)}</b><span>🏆 ${r.win}</span><span class="g">${r.games} игр</span></div>`).join('')}</div>`}
  const botLobby=!!L.botRoom,is21=c.game==='21';
- $('#s-thr').hidden=$('#s-tr').hidden=is21;$('#s-open').hidden=$('#s-gold').hidden=!is21;$('#s-game').hidden=botLobby;
- $('#s-tr').style.display=$('#s-thr').style.display=is21?'none':'';$('#s-open').style.display=$('#s-gold').style.display=is21?'':'none';$('#s-game').style.display=botLobby?'none':'';
+ const bj=is21&&c.mode==='bj',vis=(id,on)=>$(id).style.display=on?'':'none';
+ vis('#s-tr',!is21);vis('#s-thr',!is21);vis('#s-game',!botLobby&&!is21);vis('#s-mode',is21);vis('#s-deck',!bj);vis('#s-open',is21&&!bj);vis('#s-gold',is21&&!bj);vis('#s-target',is21&&!bj);vis('#s-bet',bj);vis('#s-sec',is21);
+ seg('#s-mode',[['ochko','21 очко'],['bj','Блэкджек']],c.mode,v=>send({t:'cfg',mode:v}),host);
+ seg('#s-target',[[0,'Без серии'],[3,'До 3 побед'],[5,'До 5']],c.target,v=>send({t:'cfg',target:v}),host);
+ seg('#s-bet',[[10,'Ставка 10'],[50,'50'],[100,'100']],c.bet,v=>send({t:'cfg',bet:v}),host);
+ seg('#s-sec',[[15,'15 сек'],[30,'30 сек'],[60,'60 сек']],c.sec,v=>send({t:'cfg',sec:v}),host);
  seg('#s-game',[['durak','Дурак'],['21','21 очко']],c.game,v=>send({t:'cfg',game:v}),host);
  seg('#s-open',[[false,'Карты скрыты'],[true,'Карты открыты']],c.open,v=>send({t:'cfg',open:v}),host);
  seg('#s-gold',[[true,'Два туза = победа'],[false,'Без этого']],c.gold,v=>send({t:'cfg',gold:v}),host);
@@ -292,7 +301,7 @@ function burst(t){if(RM)return;const e=document.createElement('div');e.className
  e.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.1)',offset:.25},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.7},{opacity:0,transform:'translate(-50%,-70%) scale(1)'}],{duration:950,easing:'ease-out'}).onfinish=()=>e.remove()}
 // ---- состояние отрисовки ----
 let handEls=new Map(),lag={},lastRects=null,pileLock=0,resizeT=null,lastReaction='';
-function resetGameDom(){clearInterval(timer21);$('#list21').innerHTML='';handEls=new Map();$('#hand').innerHTML='';$('#table').innerHTML='';$('#fx').innerHTML='';$('#emotions').hidden=true;lag={};lastRects=null;pileLock=0;lastReaction=''}
+function resetGameDom(){clearInterval(timer21);['#opps21','#dealer21','#hand21','#acts21'].forEach(i=>$(i).innerHTML='');handEls=new Map();$('#hand').innerHTML='';$('#table').innerHTML='';$('#fx').innerHTML='';$('#emotions').hidden=true;lag={};lastRects=null;pileLock=0;lastReaction=''}
 const badgeEl=id=>document.querySelector(`.opp[data-id="${id}"] .card-count`);
 function updateBadge(id){const b=badgeEl(id);if(b&&S?.g)b.textContent=S.g.out.includes(id)?'✓':Math.max(0,(S.g.cnt[id]||0)-(lag[id]||0))}
 function drawPile(n){const el=$('#discard');if(!el)return;const k=n?Math.min(6,Math.ceil(n/4)):0;
@@ -405,26 +414,41 @@ $('#table').onclick=e=>{const p=e.target.closest('.pair');if(p&&sel&&S.g.def===S
  if(t&&!t.d&&beats(t.a,sel,S.g.trump)){send({t:'defend',c:sel,i});sel=null;hap()}else toast('Не бьёт эту карту')}};
 $('#acts').onclick=e=>{const a=e.target.dataset.a;if(!a)return;hap();
  if(a==='tr'){send({t:'transfer',c:sel});sel=null}else if(a==='def'){const i=S.g.table.findIndex(t=>!t.d&&beats(t.a,sel,S.g.trump));if(i>=0){send({t:'defend',c:sel,i});sel=null}}else send({t:a})};
-addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(S?.g&&$('#game').classList.contains('on'))renderGame()},120)});
+addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(S?.g&&$('#game').classList.contains('on'))renderGame();else if(S?.g?.type==='21'&&$('#g21').classList.contains('on'))render21()},120)});
 function render(){!S.g?renderLobby():S.g.type==='21'?render21():renderGame()}
 // ================= 21 (очко) =================
 const myGame=()=>localStorage.game==='21'?'21':'durak';
 function pickGame(){const v=myGame();seg('#game-pick',[['durak','Дурак'],['21','21 очко']],v,x=>{localStorage.game=x;pickGame()},true);
  [...$('#game-pick').children].forEach(b=>b.style.flex=1);$('#menu h1').textContent=v==='21'?'21':'Дурак';$('#bot-play').hidden=v==='21'}
 let timer21=null;
-function render21(){const g=S.g,me=S.me,prev=previousGame?.g,L=S.lobby,P=id=>L.players.find(p=>p.id===id)||{name:g.names[id]||'?',back:0};
- show('g21');showReaction(S.reaction);clearInterval(turnTimer);
- const ids=[...g.order.filter(id=>id!==me),...g.order.filter(id=>id===me)];
- $('#list21').innerHTML=ids.map(id=>{const p=P(id),n=g.pts[id],win=g.winners.includes(id);
-  const tag=g.gold.includes(id)?'Два туза!':n>21?'Перебор':win?'🏆':g.done.includes(id)&&!g.over?'Хватит':'';
-  return`<div class="p21 ${id===me?'me':''} ${id===g.turn?'turn':''} ${win?'win':''}" data-id="${esc(id)}"><div class="top"><span class="av21">${avatar(p)}</span>${esc(p.name)}${id===me?' (ты)':''} <span class="hint">${tag}</span><b>${n??'?'}</b></div><div class="cards21">${g.hands[id].map(c=>c?mkCard(c).outerHTML:`<div class="card back b${p.back}"></div>`).join('')}</div></div>`}).join('');
+function render21(){const g=S.g,me=S.me,L=S.lobby,bj=g.cfg.mode==='bj',P=id=>L.players.find(p=>p.id===id)||{name:g.names[id]||'?',back:0};
+ const same=previousGame===S,prev=previousGame?.g?.type==='21'&&previousGame.g.round===g.round?previousGame.g:null;
+ show('g21');showReaction(S.reaction);clearInterval(turnTimer);preload(g.cfg.deck);
+ const card=(c,id)=>c?mkCard(c,P(id).back).outerHTML:`<div class="card back b${P(id).back||0}"></div>`;
+ const RES={bj:'Блэкджек!',win:'Победа',lose:'Проигрыш',push:'Ровно'};
+ const tag=id=>bj&&g.over?`${RES[g.res[id]]} ${g.delta[id]>0?'+':''}${g.delta[id]}`:g.gold.includes(id)?'Два туза!':g.pts[id]>21?'Перебор':g.winners.includes(id)?'🏆':g.done.includes(id)&&!g.over?'Хватит':'';
+ const extra=id=>bj?` · 💰${g.chips[id]}`:g.cfg.target?` · ★${g.series[id]||0}/${g.cfg.target}`:'';
+ $('#opps21').innerHTML=g.order.filter(id=>id!==me).map(id=>`<div class="p21 ${id===g.turn?'turn':''} ${g.winners.includes(id)?'win':''}" data-id="${esc(id)}"><div class="av21">${avatar(P(id))}</div><span>${esc(P(id).name)}${extra(id)}</span><div class="fan21">${g.hands[id].map(c=>card(c,id)).join('')}</div><b>${g.pts[id]??'?'} ${tag(id)}</b></div>`).join('');
+ $('#dealer21').innerHTML=bj?`<div>Дилер: <b>${g.dpts??'?'}</b></div><div class="fan21">${g.dealer.map(c=>card(c,me)).join('')}</div>`:'';
+ $('#deck21').innerHTML=`<div class="card back b${myBack()}"></div><span>${g.deck}</span>`;
+ const h=g.hands[me]||[],v=g.pts[me];
+ let risk='';if(g.turn===me&&!bj&&g.cfg.deck===36){const over=[2,3,4,6,7,8,9,10,11].filter(x=>v+x>21).length;risk=` · риск перебора ~${Math.round(over/9*100)}%`}
+ if(g.turn===me&&g.cfg.deck===52){const bad=[1,2,3,4,5,6,7,8,9,10,10,10,10].filter(x=>{let low=h.reduce((s,c)=>s+(c.r===14?1:Math.min(10,c.r)),0);return low+x>21}).length;risk=` · риск перебора ~${Math.round(bad/13*100)}%`}
+ $('#me21').innerHTML=g.hands[me]?`Очки: ${v} ${tag(me)}${extra(me)}${bj?` · ставка ${g.bets[me]}`:''}${risk}`:'Ты в игре со следующей раздачи';
+ const hand=$('#hand21');hand.innerHTML=h.map(c=>card(c,me)).join('');
+ const n=h.length,W=hand.clientWidth||innerWidth,cw=hand.firstElementChild?.offsetWidth||70,step=n>1?Math.min(cw*.64,(W-cw-24)/(n-1)):0,flat=fanMode()==='flat';
+ [...hand.children].forEach((el,i)=>{const t=n>1?i/(n-1)*2-1:0,a=flat?0:t*Math.min(14,3+n*2);el.style.left=(W-cw-(n-1)*step)/2+i*step+'px';el.style.setProperty('--a',a+'deg');el.style.setProperty('--y',(flat?0:t*t*12)+'px');el.dataset.rot=a});
+ if(!same){const from=rectOf($('#deck21 .card'));let k=0;
+  const deal=(box,list,old)=>box&&[...box.children].forEach((el,i)=>{if(i>=(old?.length||0)){flyIn(el,from,{delay:k*110,flip:!!list[i],fromBack:myBack()});setTimeout(()=>sfx('deal'),k++*110)}else if(list[i]&&!old[i]&&!RM)el.querySelector('.cin')?.animate([{transform:'rotateY(180deg)'},{transform:'rotateY(0deg)'}],{duration:500})});
+  deal(hand,h,prev?.hands[me]);deal($('#dealer21 .fan21'),g.dealer,prev?.dealer);
+  g.order.filter(id=>id!==me).forEach(id=>deal(document.querySelector(`.p21[data-id="${id}"] .fan21`),g.hands[id],prev?.hands[id]))}
  const mine=g.turn===me,end=Date.now()+g.left,nm=id=>esc(P(id).name);
- const tick=()=>{$('#st21').innerHTML=g.over?(!g.winners.length?'Все перебрали — победителя нет':g.winners.length>1?'Ничья: '+g.winners.map(nm).join(', '):g.winners[0]===me?'Ты выиграл! 🎉':'Выиграл '+nm(g.winners[0])):(mine?'Твой ход':'Ходит '+nm(g.turn))+' · '+Math.max(0,Math.ceil((end-Date.now())/1000))+'с'};
+ const tick=()=>{$('#st21').innerHTML=g.champ?`🏆 Серию выиграл ${nm(g.champ)}!`:g.over?(bj?'Раздача окончена':!g.winners.length?'Все перебрали':g.winners.length>1?'Ничья: '+g.winners.map(nm).join(', '):g.winners[0]===me?'Ты выиграл! 🎉':'Выиграл '+nm(g.winners[0])):(mine?'Твой ход':'Ходит '+nm(g.turn))+' · '+Math.max(0,Math.ceil((end-Date.now())/1000))+'с'};
  clearInterval(timer21);tick();if(!g.over)timer21=setInterval(tick,1000);
- $('#acts21').innerHTML=g.over?'<button class="btn" data-a="again">Ещё раз</button>':mine?'<button class="btn" data-a="hit">Ещё</button><button class="btn alt" data-a="stand">Хватит</button>':'';
- if(mine&&prev?.turn!==me)sfx('turn');
- if(prev&&Object.keys(g.hands).some(id=>(prev.hands?.[id]?.length||0)<g.hands[id].length))sfx('deal');
- if(g.over&&!prev?.over&&g.winners.includes(me)){sfx('win');confetti()}
+ const btn=(a,l,c='')=>`<button class="btn ${c}" data-a="${a}">${l}</button>`;
+ $('#acts21').innerHTML=g.over?btn('again',g.champ?'Новая серия':'Ещё раз')+(L.host===me?btn('lobby','Настройки стола','alt'):''):mine?btn('hit','Ещё')+btn('stand','Хватит','alt')+(bj&&n===2&&g.chips[me]>=g.bets[me]*2?btn('double','×2'):''):'';
+ if(!same&&mine&&previousGame?.g?.turn!==me)sfx('turn');
+ if(!same&&g.over&&!prev?.over&&g.winners.includes(me)){sfx('win');confetti()}
  previousGame=S}
 $('#acts21').onclick=e=>{const a=e.target.dataset.a;if(a){hap();send({t:a})}};
 $('#emo21').onclick=()=>$('#emotion-button').click();$('#cfg21').onclick=()=>openSettings();$('#leave21').onclick=()=>askExit();
