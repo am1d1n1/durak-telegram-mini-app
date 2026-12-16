@@ -73,7 +73,7 @@ function check(R){
 }
 
 const botNames=['Коля Козырь','Валера Бито','Гена Подкидной','Лёша Туз','Саня Рубашка','Дядя Козырь','Профессор Пас','Шулер','Карточный Кот','Мистер Отбой','Лорд Валет','Капитан Козырь','Вжух','Ботяра','Дон Карточный','Случайный Тип'];
-const botOf=R=>{const g=R.g;if(!g)return null;const und=g.table.some(t=>!t.d),eligible=R.players.filter(p=>p.bot&&!g.out.includes(p.id)&&!g.passed.includes(p.id));
+const botOf=R=>{const g=R.g;if(!g||g.type==='21')return null;const und=g.table.some(t=>!t.d),eligible=R.players.filter(p=>p.bot&&!g.out.includes(p.id)&&!g.passed.includes(p.id));
  return eligible.find(p=>!g.taking&&p.id===g.def&&und)||eligible.find(p=>p.id===g.att)||eligible.find(p=>p.id!==g.def)};
 const botPick=(cards,g,diff,defense=false)=>{if(!cards.length)return null;if(diff==='easy')return cards[Math.random()*cards.length|0];
  return [...cards].sort((a,b)=>{const at=a.s===g.trump,bt=b.s===g.trump;return defense?(at-bt||a.r-b.r):(at-bt||b.r-a.r)})[0]};
@@ -93,9 +93,30 @@ function botStep(R){const b=botOf(R),g=R.g;if(!b||!g||g.over||R.botTimer)return;
   push(R);botStep(R)
  },d==='easy'?900:d==='hard'?650:780)}
 
+// ---------- 21 (очко) ----------
+const val21=(h,n)=>{let s=0,a=0;for(const k of h){if(k.r===14){a++;s+=11}else s+=k.r>10?(n===36?k.r-9:10):k.r}if(n===52)while(s>21&&a){s-=10;a--}return s};
+const gold=(g,h)=>g.cfg.gold&&h.length===2&&h.every(k=>k.r===14);
+const rate=(g,id)=>{const h=g.hands[id];if(gold(g,h))return 22;const s=val21(h,g.cfg.deck);return s>21?0:s};
+function turn21(R){const g=R.g;clearTimeout(R.t21);
+ g.turn=g.order.find(id=>!g.done.includes(id))||null;
+ if(!g.turn){g.over=true;const best=Math.max(...g.order.map(id=>rate(g,id)));g.winners=best?g.order.filter(id=>rate(g,id)===best):[];
+  const sc=R.score21=R.score21||{};g.order.forEach(id=>{const x=sc[id]=sc[id]||{win:0,games:0};x.name=g.names[id];x.games++;if(g.winners.includes(id))x.win++});return}
+ g.until=Date.now()+30000;R.t21=setTimeout(()=>{if(R.g===g&&!g.over){g.done.push(g.turn);turn21(R);push(R)}},30000)}
+function start21(R){const deck=shuffle(mk(R.cfg.deck)),order=shuffle(R.players.map(p=>p.id)),hands={};
+ order.forEach(id=>hands[id]=[deck.pop(),deck.pop()]);
+ const g=R.g={type:'21',cfg:{...R.cfg},deck,order,hands,names:Object.fromEntries(R.players.map(p=>[p.id,p.name])),done:[],over:false,winners:[],turn:null};
+ g.done=order.filter(id=>rate(g,id)>=21);turn21(R)}
+function act21(R,me,t){const g=R.g;if(g.over||g.turn!==me)return;
+ if(t==='hit'){g.hands[me].push(g.deck.pop());if(val21(g.hands[me],g.cfg.deck)>=21){g.done.push(me);turn21(R)}else turn21(R)}
+ else if(t==='stand'){g.done.push(me);turn21(R)}}
+function view21(g,me){const all=id=>g.over||id===me||g.cfg.open;
+ return{type:'21',cfg:g.cfg,order:g.order,names:g.names,turn:g.turn,over:g.over,winners:g.winners,done:g.done,deck:g.deck.length,left:g.over?0:Math.max(0,g.until-Date.now()),
+  hands:Object.fromEntries(g.order.map(id=>[id,all(id)?g.hands[id]:g.hands[id].map(()=>null)])),
+  pts:Object.fromEntries(g.order.map(id=>[id,all(id)?val21(g.hands[id],g.cfg.deck):null])),gold:g.order.filter(id=>all(id)&&gold(g,g.hands[id]))}}
+
 function view(R,me){
- const v={base,me,room:R.id,lobby:{players:R.players.map(p=>({id:p.id,name:p.name,photo:p.photo||'',back:p.back===undefined?0:p.back,on:!!p.ws||!!p.bot,bot:!!p.bot})),host:R.host,botRoom:!!R.botRoom,cfg:R.cfg},score:R.score||{},reaction:R.reaction?{...R.reaction,age:Date.now()-R.reaction.ts}:null};
- const g=R.g;if(!g)return v;v.bets=g.over?(R.bets||{}):{[me]:R.bets?.[me]};const hand=g.hands[me]||[];
+ const v={base,me,room:R.id,lobby:{players:R.players.map(p=>({id:p.id,name:p.name,photo:p.photo||'',back:p.back===undefined?0:p.back,on:!!p.ws||!!p.bot,bot:!!p.bot})),host:R.host,botRoom:!!R.botRoom,cfg:R.cfg},score:R.score||{},score21:R.score21||{},reaction:R.reaction?{...R.reaction,age:Date.now()-R.reaction.ts}:null};
+ const g=R.g;if(!g)return v;if(g.type==='21'){v.g=view21(g,me);return v}v.bets=g.over?(R.bets||{}):{[me]:R.bets?.[me]};const hand=g.hands[me]||[];
  v.g={cfg:g.cfg,trump:g.trump,tc:g.deck.length?g.deck[0]:null,deck:g.deck.length,discard:g.discard,order:g.order,
   cnt:Object.fromEntries(g.order.map(i=>[i,g.hands[i].length])),out:g.out,att:g.att,def:g.def,table:g.table,
   taking:g.taking,finishing:!!g.finishing,passed:g.passed,over:g.over,loser:g.loser,hand,
@@ -111,19 +132,21 @@ wss.on('connection',ws=>{let R,me;
    if(!u&&E.ALLOW_GUEST)u={id:'g'+String(m.gid).slice(0,20),name:String(m.name||'Гость').slice(0,20)};
    if(!u)return err('Не удалось авторизоваться в Telegram');
    const id=String(m.room||'x').replace(/[^\w-]/g,'').slice(0,40)||'x';
-   R=rooms.get(id);if(!R){R={id,players:[],host:u.id,cfg:{deck:[36,52].includes(+m.deck)?+m.deck:36,tr:false,thr:'all'},g:null,botRoom:!!m.bot,botDiff:['easy','normal','hard'].includes(m.diff)?m.diff:'normal'};rooms.set(id,R)}
+   R=rooms.get(id);if(!R){R={id,players:[],host:u.id,cfg:{deck:[36,52].includes(+m.deck)?+m.deck:36,tr:false,thr:'all',game:m.game==='21'&&!m.bot?'21':'durak',open:false,gold:true},g:null,botRoom:!!m.bot,botDiff:['easy','normal','hard'].includes(m.diff)?m.diff:'normal'};rooms.set(id,R)}
    if(m.bot&&!R.botRoom)return err('Комната уже создана без бота');
    if(!!m.bot!==!!R.botRoom)return err(R.botRoom?'Это сохранённая bot-комната. Нажми «Продолжить игру».':'Это обычная комната без бота.');
    if(R.botRoom&&(!R.host||String(R.host).startsWith('bot')))R.host=u.id;
    if(R.botRoom&&!R.players.some(p=>p.bot)){R.players.push({id:'bot',name:R.botDiff==='easy'?'Бот · Легко':R.botDiff==='hard'?'Бот · Сложно':'Бот · Нормально',bot:true,diff:R.botDiff})}
    let p=R.players.find(x=>x.id===u.id);
-   if(!p){const maxPlayers=R.botRoom?(R.cfg.deck===36?6:8):6;if(R.g||R.players.length>=maxPlayers||R.botRoom&&R.players.some(x=>!x.bot)){const e=R.g?'Игра уже идёт':'Стол полон';R=null;return err(e)}
+   if(!p){const maxPlayers=R.botRoom&&R.cfg.game!=='21'?(R.cfg.deck===36?6:8):6;if(R.g||R.players.length>=maxPlayers||R.botRoom&&R.players.some(x=>!x.bot)){const e=R.g?'Игра уже идёт':'Стол полон';R=null;return err(e)}
     p={id:u.id,name:u.name,photo:u.photo||''};R.players.push(p)}
    p.ws=ws;p.photo=u.photo||p.photo||'';p.back=Number.isInteger(+m.back)&&+m.back>=0&&+m.back<=8?+m.back:0;me=u.id;return push(R)}
   if(!R)return;const g=R.g,p=R.players.find(x=>x.id===me);if(g?.finishing&&m.t!=='reaction'&&m.t!=='bet'){push(R);return}
   const card=()=>g?.hands[me]?.find(x=>x.r===m.c?.r&&x.s===m.c?.s);
   const drop=k=>g.hands[me].splice(g.hands[me].indexOf(k),1);
+  if(g?.type==='21'&&!['reaction','back','keep','again','hit','stand'].includes(m.t))return;
   switch(m.t){
+   case'hit':case'stand':if(g?.type==='21')act21(R,me,m.t);break;
    case'reaction':{const now=Date.now();R.rl=R.rl||{};if(now-(R.rl[me]||0)<500)break;let e=null,t=null;
      if(EMOJIS.includes(m.e))e=m.e;else if(Number.isInteger(m.p)&&PHRASES[m.p])t=PHRASES[m.p];
      if(e||t){R.rl[me]=now;R.reaction={id:now+'-'+Math.random().toString(36).slice(2,7),emoji:e,text:t,from:me,ts:now}}break}
@@ -131,13 +154,14 @@ wss.on('connection',ws=>{let R,me;
    case'back':p.back=Number.isInteger(+m.b)&&+m.b>=0&&+m.b<=8?+m.b:0;break;
    case'keep':R.keep=true;break;
    case'cfg':if(!g&&me===R.host){if([36,52].includes(m.deck))R.cfg.deck=m.deck;
-     if(typeof m.tr==='boolean')R.cfg.tr=m.tr;if(['all','nb'].includes(m.thr))R.cfg.thr=m.thr}break;
+     if(typeof m.tr==='boolean')R.cfg.tr=m.tr;if(['all','nb'].includes(m.thr))R.cfg.thr=m.thr;
+     if(['durak','21'].includes(m.game)&&!R.botRoom)R.cfg.game=m.game;if(typeof m.open==='boolean')R.cfg.open=m.open;if(typeof m.gold==='boolean')R.cfg.gold=m.gold}break;
    case'addbot':if(!g&&R.botRoom&&me===R.host){const max=R.cfg.deck===36?6:8;if(R.players.length>=max)return err('Для этой колоды больше игроков добавить нельзя');const d=['easy','normal','hard'].includes(m.diff)?m.diff:'normal';const used=new Set(R.players.map(x=>x.name));const free=botNames.filter(n=>!used.has(n));const name=free[Math.random()*free.length|0]||`Бот ${R.players.filter(x=>x.bot).length+1}`;R.players.push({id:'bot-'+Math.random().toString(36).slice(2,9),name,bot:true,diff:d})}break;
    case'removebot':if(!g&&R.botRoom&&me===R.host){const b=[...R.players].reverse().find(x=>x.bot);if(b)R.players=R.players.filter(x=>x!==b)}break;
    case'start':if(!g&&me===R.host){const n=R.players.length;
      if(n<2)return err('Нужно минимум 2 игрока');const max=R.botRoom?(R.cfg.deck===36?6:8):6;
-     if(n>max)return err(`Для этой колоды максимум ${max} игроков`);if(n*6>R.cfg.deck)return err('Слишком много игроков для этой колоды');start(R);botStep(R)}break;
-   case'again':if(g?.over){R.g=null;R.players=R.players.filter(x=>x.bot||x.ws)}break;
+     if(n>max)return err(`Для этой колоды максимум ${max} игроков`);if(R.cfg.game==='21'){start21(R);break}if(n*6>R.cfg.deck)return err('Слишком много игроков для этой колоды');start(R);botStep(R)}break;
+   case'again':if(g?.over){R.g=null;R.players=R.players.filter(x=>x.bot||x.ws);if(!R.players.some(x=>x.id===R.host))R.host=R.players.find(x=>!x.bot)?.id}break;
    case'attack':{const k=card();if(k&&canAdd(g,me,k)){drop(k);g.table.push({a:k});check(R)}break}
    case'defend':{const k=card(),t=g?.table[m.i];
      if(k&&t&&!t.d&&me===g.def&&!g.taking&&beats(t.a,k,g.trump)){drop(k);t.d=k;check(R)}break}
@@ -157,6 +181,6 @@ if(E.BOT_TOKEN){const bot=new Bot(E.BOT_TOKEN);
   const priv=ctx.chat.type==='private';
   const kb=priv&&E.WEBAPP_URL?new InlineKeyboard().webApp('🃏 Играть',E.WEBAPP_URL)
    :new InlineKeyboard().url('🃏 Открыть стол',`${base}?startapp=${ctx.chat.id}`);
-  return ctx.reply('🃏 Дурак! Жми кнопку — стол этого чата откроется поверх переписки.',{reply_markup:kb})});
+  return ctx.reply('🃏 Дурак и 21! Жми кнопку — стол этого чата откроется поверх переписки.',{reply_markup:kb})});
  if(E.WEBAPP_URL)bot.api.setChatMenuButton({menu_button:{type:'web_app',text:'Дурак',web_app:{url:E.WEBAPP_URL}}}).catch(()=>{});
  bot.start()}
