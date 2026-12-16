@@ -14,6 +14,7 @@ function auth(d){try{const p=new URLSearchParams(d),h=p.get('hash');p.delete('ha
  const u=JSON.parse(p.get('user'));return{id:'t'+u.id,name:u.first_name,photo:u.photo_url||''}}catch{return null}}
 
 // ---------- игровая логика ----------
+const EMOJIS=['❤️','😂','👍','😮','😡','👏','🤡','🔥','😭','🥶'],PHRASES=['Ну давай! 😏','Красиво!','Я думаю…','Быстрее!','Не повезло 😅','Это был блеф','GG'];
 const key=k=>k.r+'-'+k.s;
 const mk=n=>{const d=[];for(let s=0;s<4;s++)for(let r=n===36?6:2;r<15;r++)d.push({r,s});return d};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -37,7 +38,12 @@ function start(R){
  const trump=(deck[0]||hands[order[0]][0]).s;let att=order[Math.random()*order.length|0],best=99;
  order.forEach(id=>hands[id].forEach(k=>{if(k.s===trump&&k.r<best){best=k.r;att=id}}));
  const g=R.g={cfg:{...c},deck,trump,hands,order,out:[],att,def:null,table:[],passed:[],taking:false,over:false,loser:null,discard:0,limit:6};
- newRound(g)}
+ R.bets={};newRound(g)}
+function recordScore(R){const g=R.g,sc=R.score=R.score||{},nm=id=>R.players.find(p=>p.id===id)?.name||'?';
+ g.order.forEach(id=>{const x=sc[id]=sc[id]||{name:nm(id),fool:0,first:0,games:0,guess:0};x.name=nm(id);x.games++});
+ if(g.loser&&sc[g.loser])sc[g.loser].fool++;
+ if(g.out[0]&&sc[g.out[0]])sc[g.out[0]].first++;
+ Object.entries(R.bets||{}).forEach(([id,t])=>{if(g.loser&&t===g.loser&&sc[id])sc[id].guess++})}
 function endRound(R,took){
  const g=R.g,d=g.def;
  if(took)g.table.forEach(t=>{g.hands[d].push(t.a);t.d&&g.hands[d].push(t.d)});else g.discard+=g.table.length*2;
@@ -46,7 +52,7 @@ function endRound(R,took){
  seq.forEach(id=>{if(g.out.includes(id))return;while(g.hands[id].length<6&&g.deck.length)g.hands[id].push(g.deck.pop())});
  if(!g.deck.length)g.order.forEach(id=>{if(!g.out.includes(id)&&!g.hands[id].length)g.out.push(id)});
  const left=g.order.filter(id=>!g.out.includes(id));
- if(left.length<=1){g.over=true;g.loser=left[0]||null;g.table=[];return}
+ if(left.length<=1){g.over=true;g.loser=left[0]||null;g.table=[];recordScore(R);return}
  g.att=(took||g.out.includes(d))?nextOf(g,d):d;newRound(g)}
 function check(R){
  const g=R.g;if(!g.table.length)return;
@@ -88,8 +94,8 @@ function botStep(R){const b=botOf(R),g=R.g;if(!b||!g||g.over||R.botTimer)return;
  },d==='easy'?900:d==='hard'?650:780)}
 
 function view(R,me){
- const v={base,me,room:R.id,lobby:{players:R.players.map(p=>({id:p.id,name:p.name,photo:p.photo||'',back:p.back===undefined?5:p.back,on:!!p.ws||!!p.bot,bot:!!p.bot})),host:R.host,botRoom:!!R.botRoom,cfg:R.cfg}};
- const g=R.g;if(!g)return v;v.reaction=R.reaction||null;const hand=g.hands[me]||[];
+ const v={base,me,room:R.id,lobby:{players:R.players.map(p=>({id:p.id,name:p.name,photo:p.photo||'',back:p.back===undefined?0:p.back,on:!!p.ws||!!p.bot,bot:!!p.bot})),host:R.host,botRoom:!!R.botRoom,cfg:R.cfg},score:R.score||{},reaction:R.reaction?{...R.reaction,age:Date.now()-R.reaction.ts}:null};
+ const g=R.g;if(!g)return v;v.bets=g.over?(R.bets||{}):{[me]:R.bets?.[me]};const hand=g.hands[me]||[];
  v.g={cfg:g.cfg,trump:g.trump,tc:g.deck.length?g.deck[0]:null,deck:g.deck.length,discard:g.discard,order:g.order,
   cnt:Object.fromEntries(g.order.map(i=>[i,g.hands[i].length])),out:g.out,att:g.att,def:g.def,table:g.table,
   taking:g.taking,finishing:!!g.finishing,passed:g.passed,over:g.over,loser:g.loser,hand,
@@ -113,13 +119,16 @@ wss.on('connection',ws=>{let R,me;
    let p=R.players.find(x=>x.id===u.id);
    if(!p){const maxPlayers=R.botRoom?(R.cfg.deck===36?6:8):6;if(R.g||R.players.length>=maxPlayers||R.botRoom&&R.players.some(x=>!x.bot)){const e=R.g?'Игра уже идёт':'Стол полон';R=null;return err(e)}
     p={id:u.id,name:u.name,photo:u.photo||''};R.players.push(p)}
-   p.ws=ws;p.photo=u.photo||p.photo||'';p.back=Number.isInteger(+m.back)&&+m.back>=0&&+m.back<=5?+m.back:5;me=u.id;return push(R)}
-  if(!R)return;const g=R.g,p=R.players.find(x=>x.id===me);if(g?.finishing){push(R);return}
+   p.ws=ws;p.photo=u.photo||p.photo||'';p.back=Number.isInteger(+m.back)&&+m.back>=0&&+m.back<=8?+m.back:0;me=u.id;return push(R)}
+  if(!R)return;const g=R.g,p=R.players.find(x=>x.id===me);if(g?.finishing&&m.t!=='reaction'&&m.t!=='bet'){push(R);return}
   const card=()=>g?.hands[me]?.find(x=>x.r===m.c?.r&&x.s===m.c?.s);
   const drop=k=>g.hands[me].splice(g.hands[me].indexOf(k),1);
   switch(m.t){
-   case'reaction':{const emojis=['❤︎','❤️','😂','👍','😮','😡','👏'];if(g&&emojis.includes(m.e)){R.reaction={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),emoji:m.e,from:me}}break}
-   case'back':p.back=+m.b||0;break;
+   case'reaction':{const now=Date.now();R.rl=R.rl||{};if(now-(R.rl[me]||0)<500)break;let e=null,t=null;
+     if(EMOJIS.includes(m.e))e=m.e;else if(Number.isInteger(m.p)&&PHRASES[m.p])t=PHRASES[m.p];
+     if(e||t){R.rl[me]=now;R.reaction={id:now+'-'+Math.random().toString(36).slice(2,7),emoji:e,text:t,from:me,ts:now}}break}
+   case'bet':if(g&&!g.over&&R.players.some(x=>x.id===m.id)){R.bets=R.bets||{};R.bets[me]=m.id}break;
+   case'back':p.back=Number.isInteger(+m.b)&&+m.b>=0&&+m.b<=8?+m.b:0;break;
    case'keep':R.keep=true;break;
    case'cfg':if(!g&&me===R.host){if([36,52].includes(m.deck))R.cfg.deck=m.deck;
      if(typeof m.tr==='boolean')R.cfg.tr=m.tr;if(['all','nb'].includes(m.thr))R.cfg.thr=m.thr}break;
