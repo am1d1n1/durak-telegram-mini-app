@@ -1,9 +1,9 @@
 import http from 'http';import fs from 'fs';import crypto from 'crypto';import path from 'path';
-import {fileURLToPath} from 'url';import {WebSocketServer} from 'ws';import {Bot,InlineKeyboard} from 'grammy';
+import {fileURLToPath} from 'url';import {startPoker,actPoker,viewPoker,botPoker} from './poker.js';import {WebSocketServer} from 'ws';import {Bot,InlineKeyboard} from 'grammy';
 const E=process.env,dir=path.dirname(fileURLToPath(import.meta.url));
 const base=E.APP_SHORT?`https://t.me/${E.BOT_USERNAME}/${E.APP_SHORT}`:`https://t.me/${E.BOT_USERNAME}`;
 const assetsDir=path.join(dir,'assets');
-const srv=http.createServer((q,r)=>{const u=new URL(q.url||'/',`http://${q.headers.host||'localhost'}`).pathname;const rel=decodeURIComponent(u).replace(/^\/+/,''),file=path.resolve(dir,rel);if(rel.startsWith('assets/')&&file.startsWith(assetsDir)){const ext=path.extname(file).toLowerCase(),type={'.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp'}[ext]||'application/octet-stream';fs.readFile(file,(e,data)=>{if(e){r.writeHead(404);return r.end('Not found')}r.writeHead(200,{'content-type':type,'cache-control':'public,max-age=604800'});r.end(data)})}else{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(fs.readFileSync(path.join(dir,'index.html')))}});
+const srv=http.createServer((q,r)=>{const u=new URL(q.url||'/',`http://${q.headers.host||'localhost'}`).pathname;const rel=decodeURIComponent(u).replace(/^\/+/,''),file=path.resolve(dir,rel);if(rel.startsWith('assets/')&&file.startsWith(assetsDir)){const ext=path.extname(file).toLowerCase(),type={'.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp','.css':'text/css','.js':'text/javascript'}[ext]||'application/octet-stream';fs.readFile(file,(e,data)=>{if(e){r.writeHead(404);return r.end('Not found')}r.writeHead(200,{'content-type':type,'cache-control':'public,max-age=604800'});r.end(data)})}else{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(fs.readFileSync(path.join(dir,'index.html')))}});
 const wss=new WebSocketServer({server:srv}),rooms=new Map();
 srv.listen(E.PORT||3000,()=>console.log('http://localhost:'+(E.PORT||3000)));
 
@@ -73,11 +73,11 @@ function check(R){
 }
 
 const botNames=['Коля Козырь','Валера Бито','Гена Подкидной','Лёша Туз','Саня Рубашка','Дядя Козырь','Профессор Пас','Шулер','Карточный Кот','Мистер Отбой','Лорд Валет','Капитан Козырь','Вжух','Ботяра','Дон Карточный','Случайный Тип'];
-const botOf=R=>{const g=R.g;if(!g||g.type==='21')return null;const und=g.table.some(t=>!t.d),eligible=R.players.filter(p=>p.bot&&!g.out.includes(p.id)&&!g.passed.includes(p.id));
+const botOf=R=>{const g=R.g;if(!g||g.type)return null;const und=g.table.some(t=>!t.d),eligible=R.players.filter(p=>p.bot&&!g.out.includes(p.id)&&!g.passed.includes(p.id));
  return eligible.find(p=>!g.taking&&p.id===g.def&&und)||eligible.find(p=>p.id===g.att)||eligible.find(p=>p.id!==g.def)};
 const botPick=(cards,g,diff,defense=false)=>{if(!cards.length)return null;if(diff==='easy')return cards[Math.random()*cards.length|0];
  return [...cards].sort((a,b)=>{const at=a.s===g.trump,bt=b.s===g.trump;return defense?(at-bt||a.r-b.r):(at-bt||b.r-a.r)})[0]};
-function botStep(R){const b=botOf(R),g=R.g;if(!b||!g||g.over||R.botTimer)return;const d=b.diff||'normal';
+function botStep(R){if(R.g?.type==='poker')return botPoker(R,push);const b=botOf(R),g=R.g;if(!b||!g||g.over||R.botTimer)return;const d=b.diff||'normal';
  R.botTimer=setTimeout(()=>{R.botTimer=null;const hand=g.hands[b.id]||[],und=g.table.filter(t=>!t.d);
   if(g.def===b.id&&!g.taking){
    if(R.cfg.tr){const tr=hand.filter(k=>trOK(g,k));if(d==='hard'&&tr.length){const k=botPick(tr,g,d);const nd=nextOf(g,b.id);if(k&&nd&&g.hands[nd].length>g.table.length){hand.splice(hand.indexOf(k),1);g.table.push({a:k});g.att=b.id;g.def=nd;g.passed=[];g.limit=Math.min(6,g.hands[nd].length);push(R);return botStep(R)}}}
@@ -131,7 +131,7 @@ function view21(R,me){const g=R.g,bj=g.cfg.mode==='bj',all=id=>g.over||id===me||
 
 function view(R,me){
  const v={base,me,room:R.id,lobby:{players:R.players.map(p=>({id:p.id,name:p.name,photo:p.photo||'',back:p.back===undefined?0:p.back,on:!!p.ws||!!p.bot,bot:!!p.bot})),host:R.host,botRoom:!!R.botRoom,cfg:R.cfg},score:R.score||{},score21:R.score21||{},reaction:R.reaction?{...R.reaction,age:Date.now()-R.reaction.ts}:null};
- const g=R.g;if(!g)return v;if(g.type==='21'){v.g=view21(R,me);return v}v.bets=g.over?(R.bets||{}):{[me]:R.bets?.[me]};const hand=g.hands[me]||[];
+ const g=R.g;if(!g)return v;if(g.type==='poker'){v.g=viewPoker(R,me);return v}if(g.type==='21'){v.g=view21(R,me);return v}v.bets=g.over?(R.bets||{}):{[me]:R.bets?.[me]};const hand=g.hands[me]||[];
  v.g={cfg:g.cfg,trump:g.trump,tc:g.deck.length?g.deck[0]:null,deck:g.deck.length,discard:g.discard,order:g.order,
   cnt:Object.fromEntries(g.order.map(i=>[i,g.hands[i].length])),out:g.out,att:g.att,def:g.def,table:g.table,
   taking:g.taking,finishing:!!g.finishing,passed:g.passed,over:g.over,loser:g.loser,hand,
@@ -147,20 +147,21 @@ wss.on('connection',ws=>{let R,me;
    if(!u&&E.ALLOW_GUEST)u={id:'g'+String(m.gid).slice(0,20),name:String(m.name||'Гость').slice(0,20)};
    if(!u)return err('Не удалось авторизоваться в Telegram');
    const id=String(m.room||'x').replace(/[^\w-]/g,'').slice(0,40)||'x';
-   R=rooms.get(id);if(!R){R={id,players:[],host:u.id,cfg:{deck:[36,52].includes(+m.deck)?+m.deck:36,tr:false,thr:'all',game:m.game==='21'&&!m.bot?'21':'durak',open:false,gold:true,mode:'ochko',sec:30,target:0,bet:50},g:null,botRoom:!!m.bot,botDiff:['easy','normal','hard'].includes(m.diff)?m.diff:'normal'};rooms.set(id,R)}
+   R=rooms.get(id);if(!R){R={id,players:[],host:u.id,cfg:{deck:[36,52].includes(+m.deck)?+m.deck:36,tr:false,thr:'all',game:m.game==='poker'?'poker':m.game==='21'&&!m.bot?'21':'durak',open:false,gold:true,mode:'ochko',sec:30,target:0,bet:50},g:null,botRoom:!!m.bot,botDiff:['easy','normal','hard'].includes(m.diff)?m.diff:'normal'};rooms.set(id,R)}
    if(m.bot&&!R.botRoom)return err('Комната уже создана без бота');
    if(!!m.bot!==!!R.botRoom)return err(R.botRoom?'Это сохранённая bot-комната. Нажми «Продолжить игру».':'Это обычная комната без бота.');
    if(R.botRoom&&(!R.host||String(R.host).startsWith('bot')))R.host=u.id;
    if(R.botRoom&&!R.players.some(p=>p.bot)){R.players.push({id:'bot',name:R.botDiff==='easy'?'Бот · Легко':R.botDiff==='hard'?'Бот · Сложно':'Бот · Нормально',bot:true,diff:R.botDiff})}
-   if(!R.botRoom&&!R.g&&!R.players.length)R.cfg.game=m.game==='21'?'21':'durak';
+   if(!R.botRoom&&!R.g&&!R.players.length)R.cfg.game=['21','poker'].includes(m.game)?m.game:'durak';
    let p=R.players.find(x=>x.id===u.id);
-   if(!p){const maxPlayers=R.botRoom&&R.cfg.game!=='21'?(R.cfg.deck===36?6:8):6;if(R.g||R.players.length>=maxPlayers||R.botRoom&&R.players.some(x=>!x.bot)){const e=R.g?'Игра уже идёт':'Стол полон';R=null;return err(e)}
+   if(!p){const maxPlayers=R.cfg.game==='poker'?8:R.botRoom&&R.cfg.game!=='21'?(R.cfg.deck===36?6:8):6;if(R.g||R.players.length>=maxPlayers||R.botRoom&&R.players.some(x=>!x.bot)){const e=R.g?'Игра уже идёт':'Стол полон';R=null;return err(e)}
     p={id:u.id,name:u.name,photo:u.photo||''};R.players.push(p)}
    p.ws=ws;p.photo=u.photo||p.photo||'';p.back=Number.isInteger(+m.back)&&+m.back>=0&&+m.back<=8?+m.back:0;me=u.id;return push(R)}
   if(!R)return;const g=R.g,p=R.players.find(x=>x.id===me);if(g?.finishing&&m.t!=='reaction'&&m.t!=='bet'){push(R);return}
   const card=()=>g?.hands[me]?.find(x=>x.r===m.c?.r&&x.s===m.c?.s);
   const drop=k=>g.hands[me].splice(g.hands[me].indexOf(k),1);
   if(g?.type==='21'&&!['reaction','back','keep','again','hit','stand','double','lobby'].includes(m.t))return;
+  if(g?.type==='poker'){if(['fold','check','call','raise'].includes(m.t)){actPoker(R,me,m,push);push(R);return botStep(R)}if(!['reaction','back','keep','again','lobby'].includes(m.t))return}
   switch(m.t){
    case'hit':case'stand':case'double':if(g?.type==='21')act21(R,me,m.t);break;
    case'reaction':{const now=Date.now();R.rl=R.rl||{};if(now-(R.rl[me]||0)<500)break;let e=null,t=null;
@@ -171,15 +172,15 @@ wss.on('connection',ws=>{let R,me;
    case'keep':R.keep=true;break;
    case'cfg':if(!g&&me===R.host){if([36,52].includes(m.deck))R.cfg.deck=m.deck;
      if(typeof m.tr==='boolean')R.cfg.tr=m.tr;if(['all','nb'].includes(m.thr))R.cfg.thr=m.thr;
-     if(['durak','21'].includes(m.game)&&!R.botRoom)R.cfg.game=m.game;if(typeof m.open==='boolean')R.cfg.open=m.open;if(typeof m.gold==='boolean')R.cfg.gold=m.gold;
+     if(['durak','21','poker'].includes(m.game)&&(!R.botRoom||m.game!=='21'))R.cfg.game=m.game;if(typeof m.open==='boolean')R.cfg.open=m.open;if(typeof m.gold==='boolean')R.cfg.gold=m.gold;
      if(['ochko','bj'].includes(m.mode))R.cfg.mode=m.mode;if([15,30,60].includes(m.sec))R.cfg.sec=m.sec;if([0,3,5].includes(m.target))R.cfg.target=m.target;if([10,50,100].includes(m.bet))R.cfg.bet=m.bet}break;
-   case'addbot':if(!g&&R.botRoom&&me===R.host){const max=R.cfg.deck===36?6:8;if(R.players.length>=max)return err('Для этой колоды больше игроков добавить нельзя');const d=['easy','normal','hard'].includes(m.diff)?m.diff:'normal';const used=new Set(R.players.map(x=>x.name));const free=botNames.filter(n=>!used.has(n));const name=free[Math.random()*free.length|0]||`Бот ${R.players.filter(x=>x.bot).length+1}`;R.players.push({id:'bot-'+Math.random().toString(36).slice(2,9),name,bot:true,diff:d})}break;
+   case'addbot':if(!g&&R.botRoom&&me===R.host){const max=R.cfg.game==='poker'?8:R.cfg.deck===36?6:8;if(R.players.length>=max)return err('Для этой колоды больше игроков добавить нельзя');const d=['easy','normal','hard'].includes(m.diff)?m.diff:'normal';const used=new Set(R.players.map(x=>x.name));const free=botNames.filter(n=>!used.has(n));const name=free[Math.random()*free.length|0]||`Бот ${R.players.filter(x=>x.bot).length+1}`;R.players.push({id:'bot-'+Math.random().toString(36).slice(2,9),name,bot:true,diff:d})}break;
    case'removebot':if(!g&&R.botRoom&&me===R.host){const b=[...R.players].reverse().find(x=>x.bot);if(b)R.players=R.players.filter(x=>x!==b)}break;
    case'start':if(!g&&me===R.host){const n=R.players.length;
-     if(n<2)return err('Нужно минимум 2 игрока');const max=R.botRoom?(R.cfg.deck===36?6:8):6;
-     if(n>max)return err(`Для этой колоды максимум ${max} игроков`);if(R.cfg.game==='21'){start21(R);break}if(n*6>R.cfg.deck)return err('Слишком много игроков для этой колоды');start(R);botStep(R)}break;
-   case'lobby':if(g?.type==='21'&&g.over&&me===R.host)R.g=null;break;
-   case'again':if(g?.over){const next=g.type==='21';if(!next)R.g=null;R.players=R.players.filter(x=>x.bot||x.ws);if(!R.players.some(x=>x.id===R.host))R.host=R.players.find(x=>!x.bot)?.id;if(next){if(R.players.length<2)R.g=null;else start21(R)}}break;
+     if(n<2)return err('Нужно минимум 2 игрока');const max=R.cfg.game==='poker'?8:R.botRoom?(R.cfg.deck===36?6:8):6;
+     if(n>max)return err(`Для этой колоды максимум ${max} игроков`);if(R.cfg.game==='poker'){startPoker(R,push);botStep(R);break}if(R.cfg.game==='21'){start21(R);break}if(n*6>R.cfg.deck)return err('Слишком много игроков для этой колоды');start(R);botStep(R)}break;
+   case'lobby':if(g?.type&&g.over&&me===R.host)R.g=null;break;
+   case'again':if(g?.over){const next=!!g.type;if(g.type==='poker'&&me!==R.host)break;if(!next)R.g=null;R.players=R.players.filter(x=>x.bot||x.ws);if(!R.players.some(x=>x.id===R.host))R.host=R.players.find(x=>!x.bot)?.id;if(next){if(R.players.length<2)R.g=null;else g.type==='poker'?startPoker(R,push):start21(R)}}break;
    case'attack':{const k=card();if(k&&canAdd(g,me,k)){drop(k);g.table.push({a:k});check(R)}break}
    case'defend':{const k=card(),t=g?.table[m.i];
      if(k&&t&&!t.d&&me===g.def&&!g.taking&&beats(t.a,k,g.trump)){drop(k);t.d=k;check(R)}break}

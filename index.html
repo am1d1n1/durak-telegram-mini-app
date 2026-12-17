@@ -173,7 +173,8 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 #dealer21{--cw:var(--tw);text-align:center;font-size:13px}#st21{text-align:center;font-weight:700}#me21{text-align:center;font-weight:700;font-size:14px}
 #hand21{position:relative;flex:none;height:calc(var(--hcw)*1.4 + 40px)}#hand21 .card{--cw:var(--hcw);position:absolute;bottom:14px;transform:translateY(var(--y,0px)) rotate(var(--a,0deg))}
 #acts21{display:flex;gap:8px;justify-content:center;flex:none;min-height:48px}#acts21 .btn{flex:1;max-width:150px;padding:11px 6px;font-size:15px}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="/assets/poker.css?v=1"></head><body>
 <div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%">♠</span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55">♥</span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55">♦</span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s">♣</span>
 <h1>Дурак</h1><p class="sub">Карточный стол прямо в чате</p>
 <div class="seg" id="game-pick" style="width:min(280px,80vw)"></div>
@@ -211,7 +212,7 @@ let ws,S=null,previousGame=null,clearTimer=null,beatTimer=null,beatId=null,colle
 const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function conn(){ws=new WebSocket(backend.replace(/^http/,'ws'));
- ws.onopen=()=>send({t:'join',room,bot:botMode,diff:botDiff,deck:36,game:botMode?'durak':myGame(),initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Гость',back:myBack()});
+ ws.onopen=()=>send({t:'join',room,bot:botMode,diff:botDiff,deck:36,game:botMode&&myGame()==='21'?'durak':myGame(),initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Гость',back:myBack()});
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.err){toast(m.err);if(!S){joined=false;show('menu')}return}S=m;render()};
  ws.onclose=()=>{if(joined){toast('Соединение с игрой потеряно');setTimeout(conn,1500)}}}
 const show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
@@ -241,18 +242,18 @@ function renderLobby(){const L=S.lobby,host=L.host===S.me;sel=null;resetGameDom(
  $('#pl').innerHTML=L.players.map(p=>`<div class="pr ${p.on?'':'off'}">${avatar(p)}${esc(p.name)}${p.id===L.host?' 👑':''}<span class="card back mini b${p.back}"></span></div>`).join('');
  const c=L.cfg;$('#score-panel').hidden=!Object.keys(S.score||{}).length;$('#score').innerHTML=scoreHTML(S.score||{});
  if(c.game==='21'){const rows=Object.values(S.score21||{}).sort((a,b)=>b.win-a.win);$('#score-panel').hidden=!rows.length;$('#score').innerHTML=`<div class="sc"><div class="sc-h">Табло 21</div>${rows.map(r=>`<div class="sc-r"><b>${esc(r.name)}</b><span>🏆 ${r.win}</span><span class="g">${r.games} игр</span></div>`).join('')}</div>`}
- const botLobby=!!L.botRoom,is21=c.game==='21';
+ const botLobby=!!L.botRoom,is21=c.game==='21',pk=c.game==='poker';
  const bj=is21&&c.mode==='bj',vis=(id,on)=>$(id).style.display=on?'':'none';
- vis('#s-tr',!is21);vis('#s-thr',!is21);vis('#s-game',!botLobby&&!is21);vis('#s-mode',is21);vis('#s-deck',!bj);vis('#s-open',is21&&!bj);vis('#s-gold',is21&&!bj);vis('#s-target',is21&&!bj);vis('#s-bet',bj);vis('#s-sec',is21);
+ vis('#s-tr',!is21&&!pk);vis('#s-thr',!is21&&!pk);vis('#s-game',!is21);vis('#s-mode',is21);vis('#s-deck',!bj&&!pk);vis('#s-open',is21&&!bj);vis('#s-gold',is21&&!bj);vis('#s-target',is21&&!bj);vis('#s-bet',bj||pk);vis('#s-sec',is21||pk);
  seg('#s-mode',[['ochko','21 очко'],['bj','Блэкджек']],c.mode,v=>send({t:'cfg',mode:v}),host);
  seg('#s-target',[[0,'Без серии'],[3,'До 3 побед'],[5,'До 5']],c.target,v=>send({t:'cfg',target:v}),host);
- seg('#s-bet',[[10,'Ставка 10'],[50,'50'],[100,'100']],c.bet,v=>send({t:'cfg',bet:v}),host);
+ seg('#s-bet',[[10,pk?'Блайнды 5/10':'Ставка 10'],[50,pk?'25/50':'50'],[100,pk?'50/100':'100']],c.bet,v=>send({t:'cfg',bet:v}),host);
  seg('#s-sec',[[15,'15 сек'],[30,'30 сек'],[60,'60 сек']],c.sec,v=>send({t:'cfg',sec:v}),host);
- seg('#s-game',[['durak','Дурак'],['21','21 очко']],c.game,v=>send({t:'cfg',game:v}),host);
+ seg('#s-game',botLobby?[['durak','Дурак'],['poker','Покер']]:[['durak','Дурак'],['21','21 очко'],['poker','Покер']],c.game,v=>send({t:'cfg',game:v}),host);
  seg('#s-open',[[false,'Карты скрыты'],[true,'Карты открыты']],c.open,v=>send({t:'cfg',open:v}),host);
  seg('#s-gold',[[true,'Два туза = победа'],[false,'Без этого']],c.gold,v=>send({t:'cfg',gold:v}),host);
  $('#bot-controls').hidden=!botLobby;
- $('#add-bot').disabled=!host||L.players.length>=(c.deck===36?6:8);
+ $('#add-bot').disabled=!host||L.players.length>=(pk?8:c.deck===36?6:8);
  $('#remove-bot').disabled=!host||!L.players.some(p=>p.bot);
  seg('#s-deck',[[36,'36 карт'],[52,'52 карты']],c.deck,v=>send({t:'cfg',deck:v}),host);
  seg('#s-tr',[[false,'Подкидной'],[true,'Переводной']],c.tr,v=>send({t:'cfg',tr:v}),host);
@@ -415,11 +416,11 @@ $('#table').onclick=e=>{const p=e.target.closest('.pair');if(p&&sel&&S.g.def===S
 $('#acts').onclick=e=>{const a=e.target.dataset.a;if(!a)return;hap();
  if(a==='tr'){send({t:'transfer',c:sel});sel=null}else if(a==='def'){const i=S.g.table.findIndex(t=>!t.d&&beats(t.a,sel,S.g.trump));if(i>=0){send({t:'defend',c:sel,i});sel=null}}else send({t:a})};
 addEventListener('resize',()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(S?.g&&$('#game').classList.contains('on'))renderGame();else if(S?.g?.type==='21'&&$('#g21').classList.contains('on'))render21()},120)});
-function render(){!S.g?renderLobby():S.g.type==='21'?render21():renderGame()}
+function render(){!S.g?renderLobby():S.g.type==='poker'?renderPoker():S.g.type==='21'?render21():renderGame()}
 // ================= 21 (очко) =================
-const myGame=()=>localStorage.game==='21'?'21':'durak';
-function pickGame(){const v=myGame();seg('#game-pick',[['durak','Дурак'],['21','21 очко']],v,x=>{localStorage.game=x;pickGame()},true);
- [...$('#game-pick').children].forEach(b=>b.style.flex=1);$('#menu h1').textContent=v==='21'?'21':'Дурак';$('#bot-play').hidden=v==='21'}
+const myGame=()=>['21','poker'].includes(localStorage.game)?localStorage.game:'durak';
+function pickGame(){const v=myGame();seg('#game-pick',[['durak','Дурак'],['21','21 очко'],['poker','Покер']],v,x=>{localStorage.game=x;pickGame()},true);
+ [...$('#game-pick').children].forEach(b=>b.style.flex=1);$('#menu h1').textContent=v==='21'?'21':v==='poker'?'Покер':'Дурак';$('#bot-play').hidden=v==='21'}
 let timer21=null;
 function render21(){const g=S.g,me=S.me,L=S.lobby,bj=g.cfg.mode==='bj',P=id=>L.players.find(p=>p.id===id)||{name:g.names[id]||'?',back:0};
  const same=previousGame===S,prev=previousGame?.g?.type==='21'&&previousGame.g.round===g.round?previousGame.g:null;
@@ -535,4 +536,5 @@ function openSettings(){const box=$('#mbox'),top=box.scrollTop,cur=k=>localStora
   else return;hap();openSettings()}}
 $('#bk').onclick=openSettings;$('#cfg-button').onclick=openSettings;
 applyPrefs();pickGame();
-</script></body></html>
+</script>
+<script src="/assets/poker-ui.js?v=1"></script></body></html>

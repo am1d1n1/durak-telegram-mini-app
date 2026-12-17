@@ -1,0 +1,30 @@
+#poker{padding-left:8px;padding-right:8px}
+.ptable{flex:1;position:relative;margin:34px 14px 48px;min-height:0}
+.felt{position:absolute;inset:2% 4%;border-radius:999px;background:radial-gradient(ellipse,#23a06a,#0f6b45 55%,#083d29);border:12px solid #4a2a16;box-shadow:0 0 0 3px var(--gold),0 0 0 7px #2a160a,inset 0 0 0 2px #f1c46a88,inset 0 0 40px #000a,0 18px 40px #000b}
+.felt::after{content:'HOLD’EM';position:absolute;inset:0;display:grid;place-items:end center;padding-bottom:28%;font:italic 900 26px Georgia,serif;color:#ffffff14}
+.pmid{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:80%;z-index:1}
+#pboard{display:flex;gap:3px;--cw:min(11.5vw,54px);min-height:calc(var(--cw)*1.4)}
+#ppot{font:800 15px system-ui;background:#0008;border-radius:20px;padding:4px 14px;color:var(--gold)}
+#pstack{display:flex;gap:2px;height:26px;align-items:flex-end}
+.pile{display:flex;flex-direction:column-reverse}
+.chip{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,var(--c) 0 42%,#fff 43% 50%,transparent 51%),repeating-conic-gradient(var(--c) 0 30deg,#fff 30deg 45deg);box-shadow:0 2px 0 #0009;flex:none}
+.pile .chip+.chip{margin-bottom:-16px}
+.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;z-index:2;--cw:min(10vw,44px);transition:opacity .3s,filter .3s}
+.seat.me{--cw:min(15vw,66px);z-index:3}
+.seat.fold{opacity:.45;filter:grayscale(1)}
+.hole{display:flex;min-height:calc(var(--cw)*1.4)}.hole .card+.card{margin-left:calc(var(--cw)*-.25);transform:rotate(7deg)}
+.plate{margin-top:-8px;position:relative;background:#04140eee;border:2px solid #ffffff33;border-radius:12px;padding:3px 10px;text-align:center;font:700 12px system-ui;min-width:76px;white-space:nowrap}
+.plate b{display:block;color:var(--gold)}
+.seat.turn .plate{border-color:var(--gold);animation:pglow 1s infinite alternate}
+.seat.win .plate{background:#6b4a08;animation:pglow .5s infinite alternate}
+@keyframes pglow{to{box-shadow:0 0 18px 4px #f1c46a}}
+.tag{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:11px;color:#bff;background:#000a;border-radius:8px;padding:1px 7px}.tag:empty{display:none}
+.dbtn{position:absolute;right:-12px;top:-8px;width:20px;height:20px;border-radius:50%;background:#fff;color:#222;font:900 12px/20px system-ui}
+.pbet{position:absolute;display:flex;align-items:center;gap:3px;transform:translate(-50%,-50%);font:800 12px system-ui;background:#0007;border-radius:12px;padding:2px 7px 2px 3px;z-index:2}.pbet:empty{display:none}
+.fly{position:fixed;z-index:50;pointer-events:none}
+.card.hit{filter:drop-shadow(0 0 7px var(--gold));translate:0 -6px;transition:translate .3s}
+#pbar{height:5px;border-radius:3px;background:var(--gold);width:0}
+#pinfo{text-align:center;min-height:20px;font:700 14px system-ui;margin:4px}
+#pacts{display:flex;flex-wrap:wrap;gap:8px;min-height:104px;align-content:flex-start}
+#pacts .btn{flex:1;padding:11px 6px;font-size:14px}
+#pacts .rz{width:100%;display:flex;gap:6px;align-items:center}#pacts .rz input{flex:1;accent-color:var(--gold)}#pacts .rz .btn{flex:none;padding:6px 10px}

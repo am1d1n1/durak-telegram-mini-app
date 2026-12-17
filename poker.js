@@ -1,0 +1,88 @@
+// Техасский холдем (безлимитный)
+import crypto from 'crypto';
+const CATS=['Старшая карта','Пара','Две пары','Тройка','Стрит','Флеш','Фулл-хаус','Каре','Стрит-флеш'];
+const five=h=>{const n={};h.forEach(c=>n[c.r]=(n[c.r]||0)+1);
+ const r=Object.keys(n).map(Number).sort((a,b)=>n[b]-n[a]||b-a),fl=h.every(c=>c.s===h[0].s);
+ const st=r.length===5&&(r[0]-r[4]===4?r[0]:r[0]===14&&r[1]===5?5:0);
+ const cat=st&&fl?8:n[r[0]]===4?7:n[r[0]]===3&&n[r[1]]===2?6:fl?5:st?4:n[r[0]]===3?3:n[r[0]]===2&&n[r[1]]===2?2:n[r[0]]===2?1:0;
+ const k=st?[st]:r;let v=cat;for(let i=0;i<5;i++)v=v*15+(k[i]||0);return v};
+export function best(cards){if(cards.length<5)return null;let v=-1,hand;
+ const go=(i,h)=>{if(h.length===5){const x=five(h);if(x>v){v=x;hand=h}return}for(let j=i;j<=cards.length-5+h.length;j++)go(j+1,[...h,cards[j]])};
+ go(0,[]);const cat=Math.floor(v/15**5);return{v,hand,name:cat===8&&Math.floor(v/15**4)%15===14?'Роял-флеш':CATS[cat]}}
+
+const alive=g=>g.order.filter(id=>!g.folded.includes(id));
+const after=(g,id,ok)=>{const n=g.order.length,i=g.order.indexOf(id);for(let k=1;k<=n;k++){const x=g.order[(i+k)%n];if(ok(x))return x}return null};
+const put=(g,id,a)=>{a=Math.min(a,g.stack[id]);g.stack[id]-=a;g.in[id]+=a;g.total[id]+=a};
+
+export function startPoker(R,push){
+ clearTimeout(R.pt);const cfg={...R.cfg},bb=cfg.bet,order=R.players.map(p=>p.id);
+ R.ps=R.ps||{};order.forEach(id=>{if(R.ps[id]===undefined)R.ps[id]=bb*100});
+ if(order.filter(id=>R.ps[id]>0).length<2)order.forEach(id=>R.ps[id]=bb*100);
+ const seats=order.filter(id=>R.ps[id]>0);
+ const prev=order.indexOf(R.btn);let btn;for(let k=1;k<=order.length;k++){btn=order[(prev+k)%order.length];if(seats.includes(btn))break}R.btn=btn;
+ const deck=[];for(let s=0;s<4;s++)for(let r=2;r<15;r++)deck.push({r,s});
+ for(let i=51;i>0;i--){const j=crypto.randomInt(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
+ const zero=()=>Object.fromEntries(seats.map(id=>[id,0]));
+ const g=R.g={type:'poker',hand:R.hand=(R.hand||0)+1,cfg,order:seats,stack:R.ps,names:Object.fromEntries(R.players.map(p=>[p.id,p.name])),btn,deck,board:[],
+  hole:Object.fromEntries(seats.map(id=>[id,[deck.pop(),deck.pop()]])),in:zero(),total:zero(),folded:[],acted:[],last:{},cur:bb,raise:bb,street:0,turn:null,over:false,show:false,wins:{},made:{},champ:null};
+ const nx=id=>after(g,id,()=>true);
+ g.sb=seats.length===2?btn:nx(btn);g.bb=nx(g.sb);put(g,g.sb,bb/2);put(g,g.bb,bb);g.last[g.sb]='SB';g.last[g.bb]='BB';
+ step(R,g.bb,push)}
+
+function step(R,from,push){const g=R.g;clearTimeout(R.pt);g.turn=null;
+ if(alive(g).length<2)return finish(R);
+ const can=alive(g).filter(id=>g.stack[id]>0);
+ const need=id=>can.includes(id)&&(g.in[id]<g.cur||!g.acted.includes(id)&&can.length>1);
+ g.turn=after(g,from,need);
+ if(g.turn){const ms=g.cfg.sec*1000;g.until=Date.now()+ms;
+  R.pt=setTimeout(()=>{if(R.g===g){actPoker(R,g.turn,{t:g.in[g.turn]<g.cur?'fold':'check'},push);push(R)}},ms);return}
+ R.pt=setTimeout(()=>{if(R.g!==g)return;
+  if(g.street===3)finish(R);
+  else{g.street++;g.deck.pop();for(let i=g.street===1?3:1;i;i--)g.board.push(g.deck.pop());
+   g.order.forEach(id=>g.in[id]=0);g.cur=0;g.raise=g.cfg.bet;g.acted=[];g.last={};
+   if(can.length<2)g.show=true;step(R,g.btn,push)}
+  push(R)},1100)}
+
+export function actPoker(R,me,m,push){const g=R.g;if(!g||g.over||g.turn!==me)return;
+ const owe=g.cur-g.in[me],max=g.in[me]+g.stack[me];
+ if(m.t==='fold'){g.folded.push(me);g.last[me]='Фолд'}
+ else if(m.t==='check'){if(owe>0)return;g.last[me]='Чек'}
+ else if(m.t==='call'){if(owe<=0)return;put(g,me,owe);g.last[me]=g.stack[me]?'Колл':'Олл-ин'}
+ else if(m.t==='raise'){const to=Math.min(Math.floor(+m.to)||0,max);
+  // неполный олл-ин не открывает торги заново
+  if(to<=g.cur||g.acted.includes(me)||to<g.cur+g.raise&&to!==max)return;
+  if(to-g.cur>=g.raise){g.raise=to-g.cur;g.acted=[]}
+  put(g,me,to-g.in[me]);g.last[me]=!g.stack[me]?'Олл-ин':g.cur?'Рейз':'Бет';g.cur=to}
+ else return;
+ g.acted.push(me);step(R,me,push)}
+
+function finish(R){const g=R.g,live=alive(g);g.over=true;g.turn=null;
+ if(live.length>1){g.show=true;live.forEach(id=>g.made[id]=best([...g.hole[id],...g.board]))}
+ const levels=[...new Set(live.map(id=>g.total[id]))].sort((a,b)=>a-b);let prev=0;
+ levels.forEach((L,i)=>{const top=i===levels.length-1?Infinity:L;
+  const parts=g.order.filter(id=>g.total[id]>prev),pot=parts.reduce((s,id)=>s+Math.min(g.total[id],top)-prev,0);
+  const el=live.filter(id=>g.total[id]>=L);
+  if(parts.length===1)g.stack[parts[0]]+=pot; // возврат неуравненной ставки
+  else{const hi=Math.max(...el.map(id=>g.made[id]?.v||0)),w=el.filter(id=>(g.made[id]?.v||0)===hi);
+   let x=after(g,g.btn,id=>w.includes(id));
+   for(let k=0;k<w.length;k++){const a=Math.floor(pot/w.length)+(k<pot%w.length?1:0);g.stack[x]+=a;g.wins[x]=(g.wins[x]||0)+a;x=after(g,x,id=>w.includes(id))}}
+  prev=L});
+ const rich=g.order.filter(id=>g.stack[id]>0);if(rich.length===1)g.champ=rich[0]}
+
+export function viewPoker(R,me){const g=R.g,open=id=>id===me||g.show&&!g.folded.includes(id);
+ const map=f=>Object.fromEntries(g.order.map(id=>[id,f(id)]));
+ return{type:'poker',hand:g.hand,cfg:g.cfg,order:g.order,names:g.names,btn:g.btn,sb:g.sb,bb:g.bb,board:g.board,street:g.street,turn:g.turn,over:g.over,champ:g.champ,
+  left:g.turn?Math.max(0,g.until-Date.now()):0,stack:map(id=>g.stack[id]),in:map(id=>g.in[id]),pot:g.order.reduce((s,id)=>s+g.total[id],0),
+  hole:map(id=>open(id)?g.hole[id]:[null,null]),folded:g.folded,last:g.last,wins:g.wins,cur:g.cur,minTo:g.cur+g.raise,canRaise:!g.acted.includes(me),
+  made:map(id=>g.made[id]?.name),win5:g.over?Object.keys(g.wins).flatMap(id=>g.made[id]?.hand||[]):[],my:g.hole[me]?best([...g.hole[me],...g.board])?.name:null}}
+
+export function botPoker(R,push){const g=R.g,id=g?.turn,p=R.players.find(x=>x.id===id);
+ if(!p?.bot||R.botTimer)return;
+ R.botTimer=setTimeout(()=>{R.botTimer=null;if(R.g!==g||g.turn!==id)return push(R);
+  const [a,b]=g.hole[id],made=best([...g.hole[id],...g.board]);
+  let s=made?.15+Math.floor(made.v/15**5)*.22:(a.r+b.r)/40+(a.r===b.r?.3:0)+(a.s===b.s?.06:0);
+  s+=(Math.random()-.5)*(p.diff==='easy'?.6:p.diff==='hard'?.15:.3);
+  const owe=g.cur-g.in[id],pot=g.order.reduce((t,x)=>t+g.total[x],0),before=g.turn+g.acted.length+g.street;
+  if(s>.68&&!g.acted.includes(id))actPoker(R,id,{t:'raise',to:Math.max(g.cur+g.raise,g.cur+Math.floor(pot*.6))},push);
+  if(g.turn===id&&g.turn+g.acted.length+g.street===before)actPoker(R,id,{t:!owe?'check':s>.3+owe/(owe+pot)*.6?'call':'fold'},push);
+  push(R);botPoker(R,push)},900)}
