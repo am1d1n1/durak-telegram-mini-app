@@ -12,6 +12,8 @@ body{background:radial-gradient(ellipse at 50% 35%,var(--t1) 0,var(--t2) 55%,var
 h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margin:0;color:var(--gold);text-shadow:0 3px 0 #7a4f10,0 10px 30px #0008;letter-spacing:1px}
 .sub{opacity:.75;margin:6px 0 28px}
 #menu{align-items:center;justify-content:center;text-align:center}
+#mode-label{display:block;margin:0 0 6px;color:var(--gold);font-size:14px;font-weight:800}
+#game-pick{margin-bottom:14px}
 .suit{position:absolute;font-size:70px;opacity:.07;animation:fl 9s ease-in-out infinite}
 @keyframes fl{50%{transform:translateY(-22px) rotate(8deg)}}
 .btn{border:0;border-radius:14px;padding:14px 22px;font:700 17px system-ui;color:#3a2504;cursor:pointer;background:linear-gradient(#ffe29a,#e4a93a);box-shadow:0 4px 0 #8a5d12,0 8px 18px #0006;transition:transform .1s}
@@ -177,7 +179,7 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 <link rel="stylesheet" href="/assets/poker.css?v=1"></head><body>
 <div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%">♠</span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55">♥</span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55">♦</span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s">♣</span>
 <h1>Дурак</h1><p class="sub">Карточный стол прямо в чате</p>
-<div class="seg" id="game-pick" style="width:min(280px,80vw)"></div>
+<label id="mode-label" for="game-pick">Режим игры</label><div class="seg" id="game-pick" style="width:min(320px,88vw)"></div>
 <div class="room-entry" id="room-entry"><label for="room-code">Код комнаты</label><input id="room-code" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Например, room123"><small>Введи код друга или оставь свой код</small></div>
 <div class="col"><button class="btn" id="play">Играть</button><button class="btn alt" id="bot-play">Играть с ботом</button><button class="btn alt" id="resume" hidden>Продолжить игру</button><button class="btn alt" id="bk">Настройки</button><button class="btn alt" id="rl">Правила</button></div></div>
 
