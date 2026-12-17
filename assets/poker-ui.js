@@ -1,6 +1,6 @@
 // клиент покера: использует $, S, send, mkCard, flyIn, rectOf из index.html
 document.body.insertAdjacentHTML('afterbegin',`<div id="poker" class="scr"><div id="toolbar"><button class="tbtn" data-a="emo">🙂</button><button class="tbtn" data-a="cfg">⚙️</button><button class="tbtn" data-a="help">?</button><button class="tbtn exit-game" data-a="exit">×</button></div>
-<div class="ptable"><div class="felt"></div><div class="pmid"><div id="ppot"></div><div id="pboard"></div><div id="pstack"></div></div><div id="pseats"></div></div><div id="pbar"></div><div id="pinfo"></div><div id="pacts"></div></div>`);
+<div class="ptable"><div class="felt"></div><div class="pmid"><div id="ppot"></div><div id="pboard"></div><div id="pstack"></div></div><div id="pseats"></div></div><div id="pbar"></div><div id="pinfo"></div><div id="pcombo"></div><div id="pacts"></div></div>`);
 const POKER_RULES=`<h3>Техасский холдем</h3><p>У каждого 2 свои карты и до 5 общих. Лучшая комбинация из 5 карт забирает банк.</p><p>Круги торгов: префлоп, флоп (3 карты), тёрн, ривер. Ходы: фолд, чек, колл, бет/рейз (не меньше предыдущего повышения), олл-ин. При олл-ине образуются побочные банки.</p><p>Комбинации по старшинству: роял-флеш, стрит-флеш, каре, фулл-хаус, флеш, стрит, тройка, две пары, пара, старшая карта.</p>`;
 $('#poker #toolbar').onclick=e=>{const a=e.target.dataset.a;if(a==='emo')$('#emotion-button').click();if(a==='cfg')openSettings();if(a==='help')modal(POKER_RULES);if(a==='exit')askExit()};
 let PK=null,pkTimer=null;
@@ -37,6 +37,7 @@ function renderPoker(){const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.i
  $('#ppot').textContent='Банк: '+g.pot;$('#pstack').innerHTML=g.over?'':chipsHTML(g.pot-Object.values(g.in).reduce((a,b)=>a+b,0));
  if(g.over&&!PK.done){PK.done=true;Object.keys(g.wins).forEach(id=>chipFly($('#ppot'),PK.seat[id].s,10,500));if(g.wins[me]){sfx('win');confetti()}}
  $('#pinfo').textContent=g.over?(g.champ?'🏆 Чемпион: '+g.names[g.champ]:'Раздача окончена'):(g.turn===me?'Твой ход':g.turn?'Ходит '+g.names[g.turn]:'…')+(g.my?' · '+g.my:'');
+ $('#pcombo').innerHTML=g.myHint?`<b>Комбинация: ${g.myHint.made}</b><span>${g.myHint.hint}</span>`:'';
  clearInterval(pkTimer);const end=Date.now()+g.left,bar=$('#pbar');const tick=()=>bar.style.width=g.turn?Math.max(0,(end-Date.now())/(g.cfg.sec*10))+'%':'0';tick();pkTimer=setInterval(tick,200);
  pkActions(g,me,L.host===me)}
 function pkActions(g,me,host){const box=$('#pacts');

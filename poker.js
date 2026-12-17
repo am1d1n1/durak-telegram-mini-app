@@ -10,6 +10,17 @@ export function best(cards){if(cards.length<5)return null;let v=-1,hand;
  const go=(i,h)=>{if(h.length===5){const x=five(h);if(x>v){v=x;hand=h}return}for(let j=i;j<=cards.length-5+h.length;j++)go(j+1,[...h,cards[j]])};
  go(0,[]);const cat=Math.floor(v/15**5);return{v,hand,name:cat===8&&Math.floor(v/15**4)%15===14?'Роял-флеш':CATS[cat]}}
 
+function comboHint(cards){
+ const made=best(cards),n={};cards.forEach(c=>n[c.r]=(n[c.r]||0)+1);
+ const pair=Object.values(n).filter(x=>x>=2).length,trip=Object.values(n).some(x=>x>=3),flush=cards.length>=4&&Object.values(cards.reduce((a,c)=>(a[c.s]=(a[c.s]||0)+1,a),{})).some(x=>x>=4);
+ const ranks=[...new Set(cards.map(c=>c.r))].sort((a,b)=>a-b),straight=ranks.length>=4&&ranks.some((r,i)=>ranks.slice(i,i+4).every((x,j)=>x===r+j)||(r===2&&ranks.includes(14)&&ranks.includes(5)&&ranks.includes(4)));
+ if(made)return{made:made.name,hint:made.name===CATS[6]||made.name===CATS[7]||made.name===CATS[8]?'Сильная комбинация — можно повышать и добирать банк.':made.name===CATS[3]||made.name===CATS[4]||made.name===CATS[5]?'Хорошая готовая комбинация — играй уверенно, но следи за повышениями.':'Готовая комбинация — оцени ставку соперника перед продолжением.'};
+ if(trip)return{made:'Тройка',hint:'Есть шанс усилиться до фулл-хауса или каре — можно играть агрессивнее.'};
+ if(pair>=2)return{made:'Две пары',hint:'Хорошая основа — обычно можно продолжать, но опасайся флеша и стрита.'};
+ if(pair===1)return{made:'Пара',hint:'Пара уже собрана. Небольшой колл или чек часто безопаснее большого рейза.'};
+ if(flush||straight)return{made:flush&&straight?'Стрит-флеш-дро':flush?'Флеш-дро':'Стрит-дро',hint:'Комбинация ещё не готова: можно продолжать, если цена следующей карты невысока.'};
+ return{made:'Старшая карта',hint:cards.length<5?'Префлоп: оцени карманную пару, старшие карты и одинаковую масть.':'Сильной комбинации нет — чек или осторожный колл.'};
+}
 const alive=g=>g.order.filter(id=>!g.folded.includes(id));
 const after=(g,id,ok)=>{const n=g.order.length,i=g.order.indexOf(id);for(let k=1;k<=n;k++){const x=g.order[(i+k)%n];if(ok(x))return x}return null};
 const put=(g,id,a)=>{a=Math.min(a,g.stack[id]);g.stack[id]-=a;g.in[id]+=a;g.total[id]+=a};
@@ -74,7 +85,7 @@ export function viewPoker(R,me){const g=R.g,open=id=>id===me||g.show&&!g.folded.
  return{type:'poker',hand:g.hand,cfg:g.cfg,order:g.order,names:g.names,btn:g.btn,sb:g.sb,bb:g.bb,board:g.board,street:g.street,turn:g.turn,over:g.over,champ:g.champ,
   left:g.turn?Math.max(0,g.until-Date.now()):0,stack:map(id=>g.stack[id]),in:map(id=>g.in[id]),pot:g.order.reduce((s,id)=>s+g.total[id],0),
   hole:map(id=>open(id)?g.hole[id]:[null,null]),folded:g.folded,last:g.last,wins:g.wins,cur:g.cur,minTo:g.cur+g.raise,canRaise:!g.acted.includes(me),
-  made:map(id=>g.made[id]?.name),win5:g.over?Object.keys(g.wins).flatMap(id=>g.made[id]?.hand||[]):[],my:g.hole[me]?best([...g.hole[me],...g.board])?.name:null}}
+  made:map(id=>g.made[id]?.name),win5:g.over?Object.keys(g.wins).flatMap(id=>g.made[id]?.hand||[]):[],my:g.hole[me]?best([...g.hole[me],...g.board])?.name:null,myHint:g.hole[me]?comboHint([...g.hole[me],...g.board]):null}}
 
 export function botPoker(R,push){const g=R.g,id=g?.turn,p=R.players.find(x=>x.id===id);
  if(!p?.bot||R.botTimer)return;
