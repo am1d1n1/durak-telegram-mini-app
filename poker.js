@@ -26,7 +26,7 @@ const after=(g,id,ok)=>{const n=g.order.length,i=g.order.indexOf(id);for(let k=1
 const put=(g,id,a)=>{a=Math.min(a,g.stack[id]);g.stack[id]-=a;g.in[id]+=a;g.total[id]+=a};
 
 export function startPoker(R,push){
- clearTimeout(R.pt);const cfg={...R.cfg},bb=cfg.bet,order=R.players.map(p=>p.id);
+ clearTimeout(R.pt);const cfg={...R.cfg,sec:Number(R.cfg.sec)||30,bet:Number(R.cfg.bet)||50},bb=cfg.bet,order=R.players.map(p=>p.id);
  R.ps=R.ps||{};order.forEach(id=>{if(R.ps[id]===undefined)R.ps[id]=bb*100});
  if(order.filter(id=>R.ps[id]>0).length<2)order.forEach(id=>R.ps[id]=bb*100);
  const seats=order.filter(id=>R.ps[id]>0);
@@ -45,7 +45,7 @@ function step(R,from,push){const g=R.g;clearTimeout(R.pt);g.turn=null;
  const can=alive(g).filter(id=>g.stack[id]>0);
  const need=id=>can.includes(id)&&(g.in[id]<g.cur||!g.acted.includes(id)&&can.length>1);
  g.turn=after(g,from,need);
- if(g.turn){const ms=g.cfg.sec*1000;g.until=Date.now()+ms;
+ if(g.turn){const ms=(Number(g.cfg.sec)||30)*1000;g.until=Date.now()+ms;
   R.pt=setTimeout(()=>{if(R.g===g){actPoker(R,g.turn,{t:g.in[g.turn]<g.cur?'fold':'check'},push);push(R)}},ms);return}
  R.pt=setTimeout(()=>{if(R.g!==g)return;
   if(g.street===3)finish(R);
