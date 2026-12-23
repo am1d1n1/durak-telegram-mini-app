@@ -1,8 +1,18 @@
 // клиент покера: использует $, S, send, mkCard, flyIn, rectOf из index.html
 document.body.insertAdjacentHTML('afterbegin',`<div id="poker" class="scr"><div id="toolbar"><button class="tbtn" data-a="emo">🙂</button><button class="tbtn" data-a="cfg">⚙️</button><button class="tbtn" data-a="help">?</button><button class="tbtn exit-game" data-a="exit">×</button></div>
 <div class="ptable"><div class="felt"></div><div class="pmid"><div id="ppot"></div><div id="pboard"></div><div id="pstack"></div></div><div id="pseats"></div></div><div id="pbar"></div><div id="pinfo"></div><div id="pcombo"></div><div id="pacts"></div></div>`);
-const POKER_RULES=`<h3>Техасский холдем</h3><p>У каждого 2 свои карты и до 5 общих. Лучшая комбинация из 5 карт забирает банк.</p><p>Круги торгов: префлоп, флоп (3 карты), тёрн, ривер. Ходы: фолд, чек, колл, бет/рейз (не меньше предыдущего повышения), олл-ин. При олл-ине образуются побочные банки.</p><p>Комбинации по старшинству: роял-флеш, стрит-флеш, каре, фулл-хаус, флеш, стрит, тройка, две пары, пара, старшая карта.</p>`;
-$('#poker #toolbar').onclick=e=>{const a=e.target.dataset.a;if(a==='emo')$('#emotion-button').click();if(a==='cfg')openSettings();if(a==='help')modal(POKER_RULES);if(a==='exit')askExit()};
+const POKER_HELP=`<h3>Комбинации в покере</h3><p class="help-intro">Собери лучшую комбинацию из пяти карт. Сверху — самая сильная.</p><div class="combo-help">
+<div class="combo-row"><div class="demo-cards red"><i>10♥</i><i>J♥</i><i>Q♥</i><i>K♥</i><i>A♥</i></div><b>Роял-флеш</b><span>10, валет, дама, король и туз одной масти.</span></div>
+<div class="combo-row"><div class="demo-cards red"><i>5♠</i><i>6♠</i><i>7♠</i><i>8♠</i><i>9♠</i></div><b>Стрит-флеш</b><span>Пять карт подряд одной масти.</span></div>
+<div class="combo-row"><div class="demo-cards"><i>♣K</i><i>♦K</i><i>♥K</i><i>♠K</i><i>♦2</i></div><b>Каре</b><span>Четыре карты одного достоинства.</span></div>
+<div class="combo-row"><div class="demo-cards red"><i>♥A</i><i>♠A</i><i>♦A</i><i>♣7</i><i>♦7</i></div><b>Фулл-хаус</b><span>Тройка и пара одновременно.</span></div>
+<div class="combo-row"><div class="demo-cards red"><i>♥2</i><i>♥6</i><i>♥9</i><i>♥J</i><i>♥K</i></div><b>Флеш</b><span>Пять карт одной масти, не обязательно подряд.</span></div>
+<div class="combo-row"><div class="demo-cards"><i>♣4</i><i>♦5</i><i>♥6</i><i>♠7</i><i>♣8</i></div><b>Стрит</b><span>Пять карт подряд разных мастей.</span></div>
+<div class="combo-row"><div class="demo-cards red"><i>♠Q</i><i>♥Q</i><i>♦Q</i><i>♣4</i><i>♦9</i></div><b>Тройка</b><span>Три карты одного достоинства.</span></div>
+<div class="combo-row"><div class="demo-cards red"><i>♠A</i><i>♥A</i><i>♣8</i><i>♦8</i><i>♥3</i></div><b>Две пары</b><span>Две разные пары и пятая карта.</span></div>
+<div class="combo-row"><div class="demo-cards red"><i>♠10</i><i>♥10</i><i>♣A</i><i>♦7</i><i>♥2</i></div><b>Пара</b><span>Две карты одного достоинства.</span></div>
+<div class="combo-row"><div class="demo-cards"><i>♠A</i><i>♥J</i><i>♣8</i><i>♦5</i><i>♣2</i></div><b>Старшая карта</b><span>Комбинации нет — играет самая высокая карта.</span></div></div>`;
+$('#poker #toolbar').onclick=e=>{const a=e.target.dataset.a;if(a==='emo')$('#emotion-button').click();if(a==='cfg')openSettings();if(a==='help')modal(POKER_HELP);if(a==='exit')askExit()};
 let PK=null,pkTimer=null;
 const chipsHTML=v=>{let h='';for(const[d,c]of[[1000,'#d4a017'],[500,'#7b2fbf'],[100,'#222'],[25,'#178a45'],[5,'#d32f2f'],[1,'#3567c9']]){let n=Math.min(6,Math.floor(v/d));v%=d;if(n)h+=`<div class="pile">${`<i class="chip" style="--c:${c}"></i>`.repeat(n)}</div>`}return h};
 function chipFly(a,b,n=4,delay=0){if(RM||!a||!b)return;const p=rectOf(a),q=rectOf(b);

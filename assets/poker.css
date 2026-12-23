@@ -26,6 +26,7 @@
 #pbar{height:5px;border-radius:3px;background:var(--gold);width:0}
 #pinfo{text-align:center;min-height:20px;font:700 14px system-ui;margin:4px}
 #pcombo{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:34px;margin:0 10px 6px;text-align:center;font-size:13px;color:#fff}#pcombo b{color:var(--gold)}#pcombo span{font-size:11px;opacity:.78;max-width:330px}
+.help-intro{margin:0 0 10px;opacity:.8}.combo-help{display:flex;flex-direction:column;gap:8px}.combo-row{padding:8px 9px;border-radius:12px;background:#ffffff0d}.combo-row b{display:block;color:var(--gold);margin-top:4px}.combo-row span{display:block;font-size:12px;opacity:.78;line-height:1.3}.demo-cards{display:flex;gap:3px}.demo-cards i{display:grid;place-items:center;width:30px;height:40px;border-radius:5px;background:#f7f5ed;color:#111;font:800 13px/1 system-ui;font-style:normal;box-shadow:0 1px 3px #0007}.demo-cards.red i:nth-child(n){color:#c63242}
 #pacts{display:flex;flex-wrap:wrap;gap:8px;min-height:104px;align-content:flex-start}
 #pacts .btn{flex:1;padding:11px 6px;font-size:14px}
 #pacts .rz{width:100%;display:flex;gap:6px;align-items:center}#pacts .rz input{flex:1;accent-color:var(--gold)}#pacts .rz .btn{flex:none;padding:6px 10px}
