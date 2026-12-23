@@ -90,10 +90,11 @@ export function viewPoker(R,me){const g=R.g,open=id=>id===me||g.over||g.show&&!g
 export function botPoker(R,push){const g=R.g,id=g?.turn,p=R.players.find(x=>x.id===id);
  if(!p?.bot||R.botTimer)return;
  R.botTimer=setTimeout(()=>{R.botTimer=null;if(R.g!==g||g.turn!==id)return push(R);
-  const [a,b]=g.hole[id],made=best([...g.hole[id],...g.board]);
-  let s=made?.15+Math.floor(made.v/15**5)*.22:(a.r+b.r)/40+(a.r===b.r?.3:0)+(a.s===b.s?.06:0);
-  s+=(Math.random()-.5)*(p.diff==='easy'?.6:p.diff==='hard'?.15:.3);
-  const owe=g.cur-g.in[id],pot=g.order.reduce((t,x)=>t+g.total[x],0),before=g.turn+g.acted.length+g.street;
-  if(s>.68&&!g.acted.includes(id))actPoker(R,id,{t:'raise',to:Math.max(g.cur+g.raise,g.cur+Math.floor(pot*.6))},push);
-  if(g.turn===id&&g.turn+g.acted.length+g.street===before)actPoker(R,id,{t:!owe?'check':s>.3+owe/(owe+pot)*.6?'call':'fold'},push);
+  const [a,b]=g.hole[id],made=best([...g.hole[id],...g.board]),cat=made?Math.floor(made.v/15**5):0,power=[.08,.34,.48,.62,.72,.8,.9,.96,1];
+  let s=made?power[cat]:(a.r+b.r)/40+(a.r===b.r?.28:0)+(a.s===b.s?.07:0)+(Math.abs(a.r-b.r)<=2?.04:0);
+  if(cat===1&&a.r===b.r)s+=.16;
+  s+=(Math.random()-.5)*(p.diff==='easy'?.18:p.diff==='hard'?.05:.1);
+  const owe=Math.max(0,g.cur-g.in[id]),pot=g.order.reduce((t,x)=>t+g.total[x],0),pressure=owe/Math.max(1,owe+pot),before=g.turn;
+  if(s>.78&&!g.acted.includes(id)){actPoker(R,id,{t:'raise',to:Math.max(g.cur+g.raise,Math.min(g.in[id]+g.stack[id],g.cur+Math.max(g.raise,Math.floor(pot*.6))))},push)}
+  if(g.turn===id&&before===id){const threshold=.3+pressure*.42+(p.diff==='easy'?.08:p.diff==='hard'?-.04:0);actPoker(R,id,{t:!owe?'check':s>=threshold?'call':'fold'},push)}
   push(R);botPoker(R,push)},900)}
