@@ -68,7 +68,7 @@ export function actPoker(R,me,m,push){const g=R.g;if(!g||g.over||g.turn!==me)ret
  g.acted.push(me);step(R,me,push)}
 
 function finish(R){const g=R.g,live=alive(g);g.over=true;g.turn=null;
- if(live.length>1){g.show=true;live.forEach(id=>g.made[id]=best([...g.hole[id],...g.board]))}
+ g.show=true;g.order.forEach(id=>g.made[id]=best([...g.hole[id],...g.board])||{name:'Старшая карта',hand:[]});
  const levels=[...new Set(live.map(id=>g.total[id]))].sort((a,b)=>a-b);let prev=0;
  levels.forEach((L,i)=>{const top=i===levels.length-1?Infinity:L;
   const parts=g.order.filter(id=>g.total[id]>prev),pot=parts.reduce((s,id)=>s+Math.min(g.total[id],top)-prev,0);
@@ -80,12 +80,12 @@ function finish(R){const g=R.g,live=alive(g);g.over=true;g.turn=null;
   prev=L});
  const rich=g.order.filter(id=>g.stack[id]>0);if(rich.length===1)g.champ=rich[0]}
 
-export function viewPoker(R,me){const g=R.g,open=id=>id===me||g.show&&!g.folded.includes(id);
+export function viewPoker(R,me){const g=R.g,open=id=>id===me||g.over||g.show&&!g.folded.includes(id);
  const map=f=>Object.fromEntries(g.order.map(id=>[id,f(id)]));
  return{type:'poker',hand:g.hand,cfg:g.cfg,order:g.order,names:g.names,btn:g.btn,sb:g.sb,bb:g.bb,board:g.board,street:g.street,turn:g.turn,over:g.over,champ:g.champ,
   left:g.turn?Math.max(0,g.until-Date.now()):0,stack:map(id=>g.stack[id]),in:map(id=>g.in[id]),pot:g.order.reduce((s,id)=>s+g.total[id],0),
   hole:map(id=>open(id)?g.hole[id]:[null,null]),folded:g.folded,last:g.last,wins:g.wins,cur:g.cur,minTo:g.cur+g.raise,canRaise:!g.acted.includes(me),
-  made:map(id=>g.made[id]?.name),win5:g.over?Object.keys(g.wins).flatMap(id=>g.made[id]?.hand||[]):[],my:g.hole[me]?best([...g.hole[me],...g.board])?.name:null,myHint:g.hole[me]?comboHint([...g.hole[me],...g.board]):null}}
+  made:map(id=>g.made[id]?.name||g.made[id]),win5:g.over?Object.keys(g.wins).flatMap(id=>g.made[id]?.hand||[]):[],my:g.hole[me]?best([...g.hole[me],...g.board])?.name:null,myHint:g.hole[me]?comboHint([...g.hole[me],...g.board]):null}}
 
 export function botPoker(R,push){const g=R.g,id=g?.turn,p=R.players.find(x=>x.id===id);
  if(!p?.bot||R.botTimer)return;
