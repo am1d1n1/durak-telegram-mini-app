@@ -130,6 +130,11 @@ html.discord #room-entry,html.discord #resume,html.discord .room-panel,html.disc
 body.spectator #status{display:none}
 :root.wide #center21{align-self:center;flex:0 0 calc(var(--u)*280);width:min(100%,calc(var(--u)*1000));height:calc(var(--u)*280);margin:calc(var(--u)*12) 0;border-radius:999px;background:radial-gradient(ellipse at 50% 42%,var(--t1),var(--t2) 70%,var(--ink));border:calc(var(--u)*12) solid #43250f;box-shadow:0 0 0 calc(var(--u)*3) var(--gold),0 0 0 calc(var(--u)*7) #241207,inset 0 0 calc(var(--u)*55) #000a,0 calc(var(--u)*14) calc(var(--u)*34) #000a}
 
+/* Игровые столы в режимах Дурак и 21 держим в той же компактной сцене, что и покер. */
+:root.wide #game #mid{flex:0 0 min(430px,42vh);width:min(1180px,calc(100% - 80px));align-self:center;margin:12px auto;min-height:0}
+:root.wide #game #mid::before{inset:0}
+:root.wide #g21 #center21{flex:0 0 min(430px,42vh);width:min(1180px,calc(100% - 80px));height:auto;align-self:center;margin:12px auto}
+
 /* ===== Discord: лобби и вход ===== */
 html.discord #room-entry,html.discord .room-panel{display:none!important}
 html.discord #lobby h1::after{content:'Общий стол голосового канала';display:block;font:500 13px system-ui;color:#9fe7c1;text-shadow:none;margin-top:4px}
