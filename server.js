@@ -8,6 +8,7 @@ const assetsDir=path.join(dir,'assets');
 const pagesDir=path.join(dir,'pages');
 // ---------- Discord Activity ----------
 const DC_ID=E.DISCORD_CLIENT_ID||'',DC_SECRET=E.DISCORD_CLIENT_SECRET||'';
+const DC_REDIRECT=E.DISCORD_REDIRECT_URI||'https://durak-telegram-mini-app.onrender.com';
 const sessKey=crypto.createHash('sha256').update('durak-session|'+(DC_SECRET||crypto.randomBytes(32).toString('hex'))).digest();
 const mac=s=>crypto.createHmac('sha256',sessKey).update(s).digest('base64url');
 const sign=o=>{const b=Buffer.from(JSON.stringify(o)).toString('base64url');return b+'.'+mac(b)};
@@ -17,7 +18,7 @@ const json=(r,code,o)=>{r.writeHead(code,{'content-type':'application/json','cac
 function token(q,r){let body='';q.on('data',c=>{body+=c;if(body.length>4096)q.destroy()});q.on('end',async()=>{try{
  const{code}=JSON.parse(body);if(!DC_ID||!DC_SECRET)return json(r,500,{error:'discord is not configured'});
  const t=await(await fetch('https://discord.com/api/oauth2/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},
-  body:new URLSearchParams({client_id:DC_ID,client_secret:DC_SECRET,grant_type:'authorization_code',code:String(code)})})).json();
+  body:new URLSearchParams({client_id:DC_ID,client_secret:DC_SECRET,grant_type:'authorization_code',code:String(code),redirect_uri:DC_REDIRECT})})).json();
  if(!t.access_token){console.error('discord oauth:',t.error,t.error_description);return json(r,401,{error:t.error||'bad code'})}
  const u=await(await fetch('https://discord.com/api/users/@me',{headers:{authorization:'Bearer '+t.access_token}})).json();
  if(!u.id)return json(r,401,{error:'no user'});
@@ -26,7 +27,7 @@ function token(q,r){let body='';q.on('data',c=>{body+=c;if(body.length>4096)q.de
 }catch(e){console.error('discord token:',e.message);json(r,400,{error:'bad request'})}})}
 
 const srv=http.createServer((q,r)=>{let u,rel;try{u=new URL(q.url||'/','http://localhost').pathname;rel=decodeURIComponent(u).replace(/^\/+/,'')}catch{r.writeHead(400);return r.end()}
-if(u==='/api/config')return json(r,200,{clientId:DC_ID});
+if(u==='/api/config')return json(r,200,{clientId:DC_ID,redirectUri:DC_REDIRECT});
 if(u==='/api/token'&&q.method==='POST')return token(q,r);
 if(u==='/terms'||u==='/terms.html'||u==='/privacy'||u==='/privacy.html'){
  const name=u.startsWith('/privacy')?'privacy.html':'terms.html';

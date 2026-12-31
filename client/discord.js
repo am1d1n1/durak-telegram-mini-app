@@ -13,13 +13,14 @@ const step = async (name, promise, ms) => {
 };
 
 async function boot() {
-  const { clientId } = await step('настройки сервера', fetch('/api/config').then(r => r.json()), 90000);
+  const { clientId, redirectUri } = await step('настройки сервера', fetch('/api/config').then(r => r.json()), 90000);
   if (!clientId) throw new Error('на сервере не задан DISCORD_CLIENT_ID');
   if (!sdk) { sdk = new DiscordSDK(clientId); sdkReady = sdk.ready(); }
   await step('связь с Discord', sdkReady, 20000);
   // без тайм-аута: пользователь может долго думать над окном разрешения
   const { code } = await step('разрешение', sdk.commands.authorize({
-    client_id: clientId, response_type: 'code', state: '', prompt: 'none', scope: ['identify'],
+    client_id: clientId, response_type: 'code', state: '', prompt: 'none',
+    redirect_uri: redirectUri, scope: ['identify'],
   }));
   const res = await step('запрос токена', fetch('/api/token', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }),
