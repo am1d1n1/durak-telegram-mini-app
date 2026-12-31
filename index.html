@@ -230,10 +230,11 @@ const show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('
 function modal(html){$('#mbox').className='mbox';$('#mbox').innerHTML=suits(html);$('#modal').classList.add('on')}
 let botMode=false,botDiff='normal';
 const savedRoom=localStorage.savedRoom;
-if(savedRoom)$('#resume').hidden=false;
-const resetMenu=()=>{ws?.close();ws=null;S=null;previousGame=null;clearTimer=null;clearInterval(turnTimer);turnTimer=null;turnKey='';clearTimeout(beatTimer);beatTimer=null;beatId=null;sel=null;joined=false;resetGameDom();$('#room-entry').style.display='';show('menu')};
-window.chooseExit=save=>{if(save){localStorage.savedRoom=room;localStorage.savedMode=botMode?'bot':'normal';localStorage.savedDiff=botDiff;localStorage.room=room;localStorage.roomMode=botMode?'bot':'normal';if(ws?.readyState===1)send({t:'keep'})}else{localStorage.removeItem('savedRoom');localStorage.removeItem('savedMode');localStorage.removeItem('savedDiff');if(botMode&&localStorage.room===room)localStorage.removeItem('room')}$('#modal').classList.remove('on');setTimeout(resetMenu,save?80:0)};
+if(savedRoom&&localStorage.savedMode==='bot')$('#resume').hidden=false;else{localStorage.removeItem('savedRoom');localStorage.removeItem('savedMode');localStorage.removeItem('savedDiff')}
+const resetMenu=()=>{ws?.close();ws=null;S=null;previousGame=null;clearTimer=null;clearInterval(turnTimer);turnTimer=null;turnKey='';clearTimeout(beatTimer);beatTimer=null;beatId=null;sel=null;joined=false;botMode=false;botDiff='normal';resetGameDom();$('#room-entry').style.display='';$('#resume').hidden=!(localStorage.savedMode==='bot'&&localStorage.savedRoom);pickGame();show('menu')};
+window.chooseExit=save=>{if(save&&botMode){localStorage.savedRoom=room;localStorage.savedMode='bot';localStorage.savedDiff=botDiff;localStorage.room=room;localStorage.roomMode='bot';if(ws?.readyState===1)send({t:'keep'})}else{localStorage.removeItem('savedRoom');localStorage.removeItem('savedMode');localStorage.removeItem('savedDiff');if(botMode)localStorage.removeItem('room')}$('#modal').classList.remove('on');setTimeout(resetMenu,80)};
 const askExit=()=>modal(`<h3>Выйти из стола?</h3><p>Сохранить эту сессию, чтобы продолжить позже?</p><div class="col" style="width:100%"><button class="btn" data-exit-save="1">Сохранить сессию</button><button class="btn danger" data-exit-save="0">Выйти без сохранения</button></div>`);
+const exitTable=()=>{if(!botMode){resetMenu();return}askExit()};
 window.startBot=d=>{botMode=true;botDiff=d;roomInputChanged=false;room=Math.random().toString(36).slice(2,10);localStorage.room=room;localStorage.roomMode='bot';$('#room-entry').style.display='none';$('#modal').classList.remove('on');joined=true;conn()};
 $('#bot-play').onclick=()=>modal('<h3>Сложность бота</h3><p>Выбери, насколько сильным будет соперник.</p><div class="col" style="width:100%"><button class="btn" data-bot-diff="easy">Легко</button><button class="btn" data-bot-diff="normal">Нормально</button><button class="btn" data-bot-diff="hard">Сложно</button></div>');
 $('#modal').onclick=e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('on')};
@@ -245,7 +246,7 @@ $('#room-code').value=room;
 $('#room-code').addEventListener('input',()=>roomInputChanged=true);
 $('#resume').onclick=()=>{room=cleanRoom(localStorage.savedRoom);botMode=localStorage.savedMode==='bot';botDiff=localStorage.savedDiff||'normal';roomInputChanged=false;$('#room-code').value=room;$('#room-entry').style.display=botMode?'none':'';joined=true;conn()};
 $('#play').onclick=()=>{let typed=cleanRoom($('#room-code').value);if(!roomInputChanged&&!tg?.initDataUnsafe?.start_param&&!location.search.includes('room=')){typed=Math.random().toString(36).slice(2,10);$('#room-code').value=typed}if(typed)room=typed;botMode=false;localStorage.roomMode='normal';localStorage.room=room;roomInputChanged=false;$('#room-entry').style.display='';joined=true;conn()};
-$('#leave-game').onclick=askExit;$('#back-lobby').onclick=askExit;
+$('#leave-game').onclick=exitTable;$('#back-lobby').onclick=exitTable;
 $('#rl').onclick=()=>modal(myGame()==='21'?`<h3>Правила 21</h3>Каждый получает 2 карты и по очереди берёт «Ещё» или говорит «Хватит». Выигрывает тот, кто ближе к 21 без перебора.<br><br><b>36 карт:</b> В — 2, Д — 3, К — 4, Т — 11.<br><b>52 карты:</b> В, Д, К — 10, Т — 11 или 1.<br><br><b>Блэкджек:</b> все играют против дилера (52 карты). Дилер добирает до 17. Блэкджек платит 3:2, «×2» удваивает ставку и даёт одну карту. Фишки игровые, на старте 1000.<br>Только с друзьями, от 2 до 6 игроков.`:`<h3>Правила</h3>Цель — не остаться с картами последним. Козырь бьёт любую некозырную масть. Бьёшь картой той же масти старше или козырем.<br><br><b>Подкидной:</b> атакующий ходит, остальные подкидывают карты тех же рангов, что уже лежат на столе (до 6 и не больше, чем карт у защитника).<br><b>Переводной:</b> пока ты ещё ничего не отбил, можно перевести — положи карту того же ранга, защищаться будет следующий (если у него хватает карт).<br><b>Подкидывают:</b> все игроки или только атакующий и сосед защитника.<br>«Взять» — забираешь все карты, остальные могут ещё подкинуть. После раунда добираем до 6, начиная с атакующего.`);
 function seg(el,opts,cur,fn,host){$(el).innerHTML=opts.map(([v,l])=>`<button class="${v===cur?'on':''}" ${host?'':'disabled'}>${l}</button>`).join('');
  [...$(el).children].forEach((b,i)=>b.onclick=()=>fn(opts[i][0]))}
@@ -465,7 +466,7 @@ function render21(){const g=S.g,me=S.me,L=S.lobby,bj=g.cfg.mode==='bj',P=id=>L.p
  if(!same&&g.over&&!prev?.over&&g.winners.includes(me)){sfx('win');confetti()}
  previousGame=S}
 $('#acts21').onclick=e=>{const a=e.target.dataset.a;if(a){hap();send({t:a})}};
-$('#emo21').onclick=()=>$('#emotion-button').click();$('#cfg21').onclick=()=>openSettings();$('#leave21').onclick=()=>askExit();
+$('#emo21').onclick=()=>$('#emotion-button').click();$('#cfg21').onclick=()=>openSettings();$('#leave21').onclick=()=>exitTable();
 // ================= v2: вид, звук, фишки для компании =================
 const BACK_NAMES=['Синяя классика','Красная классика','Синий узор','Красный узор','Арабеска','Соняшник','Космос','Лес','Неон'];
 const BACK_URLS=['blue.webp','red.webp','blue-ornate.webp','red-ornate.webp','arabesque.svg','sunflower.svg','cosmos.svg','forest.svg','neon.svg'].map(n=>'/assets/backs/'+n);

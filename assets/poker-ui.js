@@ -12,7 +12,7 @@ const POKER_HELP=`<h3>Комбинации в покере</h3><p class="help-in
 <div class="combo-row"><div class="demo-cards red"><i>♠A</i><i>♥A</i><i>♣8</i><i>♦8</i><i>♥3</i></div><b>Две пары</b><span>Две разные пары и пятая карта.</span></div>
 <div class="combo-row"><div class="demo-cards red"><i>♠10</i><i>♥10</i><i>♣A</i><i>♦7</i><i>♥2</i></div><b>Пара</b><span>Две карты одного достоинства.</span></div>
 <div class="combo-row"><div class="demo-cards"><i>♠A</i><i>♥J</i><i>♣8</i><i>♦5</i><i>♣2</i></div><b>Старшая карта</b><span>Комбинации нет — играет самая высокая карта.</span></div></div>`;
-$('#poker #toolbar').onclick=e=>{const a=e.target.dataset.a;if(a==='emo')$('#emotion-button').click();if(a==='cfg')openSettings();if(a==='help')modal(POKER_HELP);if(a==='exit')askExit()};
+$('#poker #toolbar').onclick=e=>{const a=e.target.dataset.a;if(a==='emo')$('#emotion-button').click();if(a==='cfg')openSettings();if(a==='help')modal(POKER_HELP);if(a==='exit')exitTable()};
 let PK=null,pkTimer=null;
 const chipsHTML=v=>{let h='';for(const[d,c]of[[1000,'#d4a017'],[500,'#7b2fbf'],[100,'#222'],[25,'#178a45'],[5,'#d32f2f'],[1,'#3567c9']]){let n=Math.min(6,Math.floor(v/d));v%=d;if(n)h+=`<div class="pile">${`<i class="chip" style="--c:${c}"></i>`.repeat(n)}</div>`}return h};
 function chipFly(a,b,n=4,delay=0){if(RM||!a||!b)return;const p=rectOf(a),q=rectOf(b);
