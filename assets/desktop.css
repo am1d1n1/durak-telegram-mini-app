@@ -135,6 +135,10 @@ body.spectator #status{display:none}
 :root.wide #game #mid::before{inset:0}
 :root.wide #g21 #center21{flex:0 0 min(380px,38vh);width:min(980px,calc(100% - 240px));height:auto;aspect-ratio:2.6/1;align-self:center;margin:12px auto}
 
+/* Дурак: тот же овальный стол и глубина, что и у покера. */
+:root.wide #game #mid{display:flex;flex:0 0 min(480px,58vh);width:min(1100px,calc(100% - 400px));height:min(480px,58vh);aspect-ratio:auto;align-self:center;margin:18px auto;border-radius:999px;background:radial-gradient(ellipse at 50% 42%,#23a06a,#0f6b45 55%,#083d29);border:12px solid #4a2a16;box-shadow:0 0 0 3px var(--gold),0 0 0 7px #2a160a,inset 0 0 0 2px #f1c46a88,inset 0 0 40px #000a,0 18px 40px #000b}
+:root.wide #game #mid::before{display:none}
+
 /* ===== Discord: лобби и вход ===== */
 html.discord #room-entry,html.discord .room-panel{display:none!important}
 html.discord #lobby h1::after{content:'Общий стол голосового канала';display:block;font:500 13px system-ui;color:#9fe7c1;text-shadow:none;margin-top:4px}
