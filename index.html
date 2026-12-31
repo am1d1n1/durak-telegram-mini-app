@@ -236,6 +236,8 @@ const askExit=()=>modal(`<h3>Выйти из стола?</h3><p>Сохранит
 window.startBot=d=>{botMode=true;botDiff=d;roomInputChanged=false;room=Math.random().toString(36).slice(2,10);localStorage.room=room;localStorage.roomMode='bot';$('#room-entry').style.display='none';$('#modal').classList.remove('on');joined=true;conn()};
 $('#bot-play').onclick=()=>modal('<h3>Сложность бота</h3><p>Выбери, насколько сильным будет соперник.</p><div class="col" style="width:100%"><button class="btn" onclick="startBot(\'easy\')">Легко</button><button class="btn" onclick="startBot(\'normal\')">Нормально</button><button class="btn" onclick="startBot(\'hard\')">Сложно</button></div>');
 $('#modal').onclick=e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('on')};
+// Discord Activity may block inline onclick attributes; delegate bot difficulty clicks.
+$('#modal').addEventListener('click',e=>{const b=e.target.closest('#mbox button[onclick^="startBot("]');if(!b||!$('#modal').classList.contains('on'))return;const m=b.getAttribute('onclick').match(/startBot\(['"](easy|normal|hard)['"]\)/);if(m){e.preventDefault();startBot(m[1])}});
 const cleanRoom=v=>String(v||'').replace(/[^\w-]/g,'').slice(0,40);
 const avatar=p=>p.photo?`<img class="av-img" src="${esc(p.photo)}" alt="">`:`<span class="av">${esc((p.name||'?')[0])}</span>`;
 $('#room-code').value=room;
