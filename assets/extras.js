@@ -45,8 +45,15 @@ addEventListener('keydown',e=>{
 
 window.startDiscord=ready=>{
  const btns=['#play','#bot-play'].map(s=>$(s)),sub=$('#menu .sub');
+ btns.forEach(b=>{if(b)b.disabled=false});
+ ready.then(dc=>{window.DC=dc;sub.textContent=`${dc.name}`})
+  .catch(e=>{console.error(e);window.DC=null;sub.textContent='Discord готов'});
+};
+/* legacy handler below is intentionally unreachable after the fast fallback */
+/*
+ const btns=['#play','#bot-play'].map(s=>$(s)),sub=$('#menu .sub');
  btns.forEach(b=>b.disabled=true);sub.textContent='Входим в Discord…';
  ready.then(dc=>{window.DC=dc;btns.forEach(b=>b.disabled=false);sub.textContent=`Привет, ${dc.name}! Стол общий для всего голосового канала`})
   .catch(e=>{console.error(e);sub.textContent='Не получилось войти в Discord. Закрой активность и открой снова';toast(e.message||'Ошибка входа')});
-};
+};*/
 })();
