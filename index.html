@@ -1,6 +1,13 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<script src="https://telegram.org/js/telegram-web-app.js"></script><title>Дурак</title>
+<script>
+window.IS_DISCORD=/[?&]frame_id=/.test(location.search);
+if(!IS_DISCORD)document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>');
+// раскладка для широкого экрана: всё считается от макета 1920×1080
+(()=>{const fit=()=>{const d=document.documentElement,z=Math.min(innerWidth/1920,innerHeight/1080);
+ d.classList.toggle('wide',innerWidth>=640&&innerWidth>innerHeight*1.2);d.classList.toggle('discord',IS_DISCORD);
+ d.style.setProperty('--z',z);d.style.setProperty('--u',z+'px')};fit();addEventListener('resize',fit)})();
+</script><title>Дурак</title>
 <style>
 :root{--cw:clamp(50px,15.5vw,74px);--gold:#f1c46a;--ink:#06281b;--t1:#1a8a5c;--t2:#0d4a31;--panel:#0a3a29cc;--mbox:#0c3d2b;--alt1:#1f6f4e;--alt2:#14513a;--altsh:#0a2d20;--zs:1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -176,8 +183,8 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 #hand21{position:relative;flex:none;height:calc(var(--hcw)*1.4 + 40px)}#hand21 .card{--cw:var(--hcw);position:absolute;bottom:14px;transform:translateY(var(--y,0px)) rotate(var(--a,0deg))}
 #acts21{display:flex;gap:8px;justify-content:center;flex:none;min-height:48px}#acts21 .btn{flex:1;max-width:150px;padding:11px 6px;font-size:15px}
 </style>
-<link rel="stylesheet" href="/assets/poker.css?v=1"></head><body>
-<div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%">♠</span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55">♥</span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55">♦</span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s">♣</span>
+<link rel="stylesheet" href="/assets/poker.css?v=2"><link rel="stylesheet" href="/assets/desktop.css?v=2"></head><body>
+<div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%"></span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55"></span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55"></span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s"></span>
 <h1>Дурак</h1><p class="sub">Карточный стол прямо в чате</p>
 <label id="mode-label" for="game-pick">Режим игры</label><div class="seg" id="game-pick" style="width:min(320px,88vw)"></div>
 <div class="room-entry" id="room-entry"><label for="room-code">Код комнаты</label><input id="room-code" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Например, room123"><small>Введи код друга или оставь свой код</small></div>
@@ -190,15 +197,16 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 <div class="panel"><h3>Правила стола</h3><div class="seg" id="s-game"></div><div class="seg" id="s-mode"></div><div class="seg" id="s-deck"></div><div class="seg" id="s-open"></div><div class="seg" id="s-gold"></div><div class="seg" id="s-target"></div><div class="seg" id="s-bet"></div><div class="seg" id="s-sec"></div><div class="seg" id="s-tr"></div><div class="seg" id="s-thr"></div></div>
 <div class="lobby-spacer"></div><div class="col lobby-actions" style="width:100%"><button class="btn alt" id="back-lobby">Назад</button><button class="btn alt" id="inv">Пригласить друзей</button><button class="btn" id="go">Начать игру</button></div></div>
 
-<div id="game" class="scr"><div id="toolbar"><button class="tbtn" id="emotion-button" aria-label="Эмоции">🙂</button><button class="tbtn" id="bet-button" aria-label="Ставка на дурака">🎯</button><button class="tbtn" id="cfg-button" aria-label="Настройки">⚙️</button><button class="tbtn exit-game" id="leave-game" aria-label="Выйти из стола">×</button></div><div id="opps"></div><div id="turnbar"><span class="turn-dot"></span><b id="turn-label">Ход</b><span class="turn-time" id="turn-time">30с</span></div>
+<div id="game" class="scr"><div id="toolbar"><button class="tbtn" id="emotion-button" aria-label="Эмоции"></button><button class="tbtn" id="bet-button" aria-label="Ставка на дурака"></button><button class="tbtn" id="cfg-button" aria-label="Настройки"></button><button class="tbtn exit-game" id="leave-game" aria-label="Выйти из стола"></button></div><div id="opps"></div><div id="turnbar"><span class="turn-dot"></span><b id="turn-label">Ход</b><span class="turn-time" id="turn-time">30с</span></div>
 <div id="mid"><div id="side"><div id="deck"></div><div id="discard"></div></div><div id="table"></div><div id="table-hint"></div><aside id="action-panel"><div id="action-head">Ход</div><div id="acts"></div></aside></div>
 <div id="status"></div><div id="hand"></div>
 <div id="end"></div></div>
-<div id="g21" class="scr"><div id="toolbar" style="justify-content:flex-start"><button class="tbtn" id="emo21" aria-label="Эмоции">🙂</button><button class="tbtn" id="cfg21" aria-label="Настройки">⚙️</button><button class="tbtn exit-game" id="leave21" aria-label="Выйти из стола">×</button></div><div id="opps21"></div><div id="center21"><div id="dealer21"></div><div id="deck21"></div><div id="st21"></div></div><div id="me21"></div><div id="hand21"></div><div id="acts21"></div></div>
+<div id="g21" class="scr"><div id="toolbar" style="justify-content:flex-start"><button class="tbtn" id="emo21" aria-label="Эмоции"></button><button class="tbtn" id="cfg21" aria-label="Настройки"></button><button class="tbtn exit-game" id="leave21" aria-label="Выйти из стола"></button></div><div id="opps21"></div><div id="center21"><div id="dealer21"></div><div id="deck21"></div><div id="st21"></div></div><div id="me21"></div><div id="hand21"></div><div id="acts21"></div></div>
 <div id="fx"></div><div id="modal" class="modal"><div class="mbox" id="mbox"></div></div><div id="toast"></div>
 <style>
 </style>
 <div id="emotions" hidden></div>
+<script src="/assets/icons.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s),tg=window.Telegram?.WebApp,tgVersion=Number(tg?.version||0);
 tg&&(tg.ready(),tg.expand(),tgVersion>=6.1&&(tg.setHeaderColor?.('#06281b'),tg.setBackgroundColor?.('#06281b')));
@@ -214,11 +222,11 @@ let ws,S=null,previousGame=null,clearTimer=null,beatTimer=null,beatId=null,colle
 const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function conn(){ws=new WebSocket(backend.replace(/^http/,'ws'));
- ws.onopen=()=>send({t:'join',room,bot:botMode,diff:botDiff,deck:36,game:botMode&&myGame()==='21'?'durak':myGame(),initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Гость',back:myBack()});
+ ws.onopen=()=>send({t:'join',session:window.DC?.session,instance:window.DC?.instance,room,bot:botMode,diff:botDiff,deck:36,game:botMode&&myGame()==='21'?'durak':myGame(),initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Гость',back:myBack()});
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.err){toast(m.err);if(!S){joined=false;show('menu')}return}S=m;render()};
  ws.onclose=()=>{if(joined){toast('Соединение с игрой потеряно');setTimeout(conn,1500)}}}
 const show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
-function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on')}
+function modal(html){$('#mbox').innerHTML=suits(html);$('#modal').classList.add('on')}
 let botMode=false,botDiff='normal';
 const savedRoom=localStorage.savedRoom;
 if(savedRoom)$('#resume').hidden=false;
@@ -241,9 +249,9 @@ function seg(el,opts,cur,fn,host){$(el).innerHTML=opts.map(([v,l])=>`<button cla
 function renderLobby(){const L=S.lobby,host=L.host===S.me;sel=null;resetGameDom();previousGame=S;
  $('#room-code-view').textContent=S.room||room;
  $('#copy-room').onclick=()=>{navigator.clipboard?.writeText(S.room||room);toast('Код комнаты скопирован')};
- $('#pl').innerHTML=L.players.map(p=>`<div class="pr ${p.on?'':'off'}">${avatar(p)}${esc(p.name)}${p.id===L.host?' 👑':''}<span class="card back mini b${p.back}"></span></div>`).join('');
+ $('#pl').innerHTML=L.players.map(p=>`<div class="pr ${p.on?'':'off'}">${avatar(p)}${esc(p.name)}${p.id===L.host?em('crown'):''}<span class="card back mini b${p.back}"></span></div>`).join('');
  const c=L.cfg;$('#score-panel').hidden=!Object.keys(S.score||{}).length;$('#score').innerHTML=scoreHTML(S.score||{});
- if(c.game==='21'){const rows=Object.values(S.score21||{}).sort((a,b)=>b.win-a.win);$('#score-panel').hidden=!rows.length;$('#score').innerHTML=`<div class="sc"><div class="sc-h">Табло 21</div>${rows.map(r=>`<div class="sc-r"><b>${esc(r.name)}</b><span>🏆 ${r.win}</span><span class="g">${r.games} игр</span></div>`).join('')}</div>`}
+ if(c.game==='21'){const rows=Object.values(S.score21||{}).sort((a,b)=>b.win-a.win);$('#score-panel').hidden=!rows.length;$('#score').innerHTML=`<div class="sc"><div class="sc-h">Табло 21</div>${rows.map(r=>`<div class="sc-r"><b>${esc(r.name)}</b><span>${em('trophy')}${r.win}</span><span class="g">${r.games} игр</span></div>`).join('')}</div>`}
  const botLobby=!!L.botRoom,is21=c.game==='21',pk=c.game==='poker';
  const bj=is21&&c.mode==='bj',vis=(id,on)=>$(id).style.display=on?'':'none';
  vis('#s-tr',!is21&&!pk);vis('#s-thr',!is21&&!pk);vis('#s-game',!is21);vis('#s-mode',is21);vis('#s-deck',!bj&&!pk);vis('#s-open',is21&&!bj);vis('#s-gold',is21&&!bj);vis('#s-target',is21&&!bj);vis('#s-bet',bj||pk);vis('#s-sec',is21||pk);
@@ -260,14 +268,14 @@ function renderLobby(){const L=S.lobby,host=L.host===S.me;sel=null;resetGameDom(
  seg('#s-deck',[[36,'36 карт'],[52,'52 карты']],c.deck,v=>send({t:'cfg',deck:v}),host);
  seg('#s-tr',[[false,'Подкидной'],[true,'Переводной']],c.tr,v=>send({t:'cfg',tr:v}),host);
  seg('#s-thr',[['all','Подкидывают все'],['nb','Только соседи']],c.thr,v=>send({t:'cfg',thr:v}),host);
- $('#go').disabled=!host||L.players.length<2;$('#go').textContent=host?'Начать игру':'Ждём хозяина стола';show('lobby')}
+ $('#go').disabled=!host||L.players.length<2;$('#go').innerHTML=host?ic('play')+'Начать игру':'Ждём хозяина стола';show('lobby')}
 let selectedBotDiff='normal';
 $('#bot-diff').onclick=e=>{const b=e.target.closest('[data-diff]');if(!b)return;selectedBotDiff=b.dataset.diff;[...$('#bot-diff').children].forEach(x=>x.classList.toggle('on',x===b))};
 $('#add-bot').onclick=()=>send({t:'addbot',diff:selectedBotDiff});
 $('#remove-bot').onclick=()=>send({t:'removebot'});
 $('#go').onclick=()=>send({t:'start'});
-$('#inv').onclick=()=>{const link=`${S.base}?startapp=${room}`;
- if(tg)tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(S.lobby.cfg.game==='21'?'Сыграем в 21? 🃏':'Сыграем в Дурака? 🃏'));
+$('#inv').onclick=()=>{if(window.DC)return DC.invite().catch(()=>toast('Приглашения доступны только на сервере'));const link=`${S.base}?startapp=${room}`;
+ if(tg)tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(S.lobby.cfg.game==='21'?'Сыграем в 21?':'Сыграем в Дурака?'));
  else{navigator.clipboard?.writeText(link);toast('Ссылка скопирована')}};
 const suitNames=['spades','hearts','diamonds','clubs'],rankNames={11:'jack',12:'queen',13:'king',14:'ace'};
 const cardSrc=c=>c.s===0&&c.r===14&&localStorage.ace?`/assets/aces/${localStorage.ace}.webp`:`/assets/cards-webp/${suitNames[c.s]}-${rankNames[c.r]||c.r}-of-${suitNames[c.s]}.webp`;
@@ -306,7 +314,7 @@ function burst(t){if(RM)return;const e=document.createElement('div');e.className
 let handEls=new Map(),lag={},lastRects=null,pileLock=0,resizeT=null,lastReaction='';
 function resetGameDom(){clearInterval(timer21);['#opps21','#dealer21','#hand21','#acts21'].forEach(i=>$(i).innerHTML='');handEls=new Map();$('#hand').innerHTML='';$('#table').innerHTML='';$('#fx').innerHTML='';$('#emotions').hidden=true;lag={};lastRects=null;pileLock=0;lastReaction=''}
 const badgeEl=id=>document.querySelector(`.opp[data-id="${id}"] .card-count`);
-function updateBadge(id){const b=badgeEl(id);if(b&&S?.g)b.textContent=S.g.out.includes(id)?'✓':Math.max(0,(S.g.cnt[id]||0)-(lag[id]||0))}
+function updateBadge(id){const b=badgeEl(id);if(b&&S?.g)b.innerHTML=S.g.out.includes(id)?ic('check'):Math.max(0,(S.g.cnt[id]||0)-(lag[id]||0))}
 function drawPile(n){const el=$('#discard');if(!el)return;const k=n?Math.min(6,Math.ceil(n/4)):0;
  el.innerHTML=`<div class="dstack">${k?Array.from({length:k},(_,i)=>{const r=(hash('p'+i)%34)-17,x=(hash('x'+i)%9)-4,y=(hash('y'+i)%7)-3;return`<div class="card back b${myBack()}" data-rot="${r}" style="transform:translate(${x}px,${y}px) rotate(${r}deg)"></div>`}).join(''):'<div class="dslot"></div>'}</div><div class="cap">бито ${n}</div>`}
 function renderGame(){
@@ -329,13 +337,13 @@ function renderGame(){
  if(anim)playerIds.forEach(id=>{if(inc[id])lag[id]=(lag[id]||0)+inc[id]});
  const base=fresh?0:roundEnded?(took?500:700):0;
  // 3. соперники, колода, бито
- $('#opps').innerHTML=playerIds.map(id=>{const p=P(id),role=id===g.def?'Защита':id===g.att?'Атака':'',n=g.out.includes(id)?'✓':Math.max(0,(g.cnt[id]||0)-(lag[id]||0));return`<div class="opp ${id===g.att?'att':''} ${id===g.def?'def':''} ${id===activeId?'active':''} ${g.out.includes(id)?'out':''}" data-id="${esc(id)}"><div class="opp-avatar">${avatar(p)}${S.bets&&S.bets[me]===id?'<i class="bet">🎯</i>':''}</div><span class="player-name">${esc(p.name)}</span>${role?`<span class="player-role">${role}</span>`:''}<span class="card-count b${p.back}">${n}</span></div>`}).join('');
+ $('#opps').innerHTML=playerIds.map(id=>{const p=P(id),role=id===g.def?'Защита':id===g.att?'Атака':'',n=g.out.includes(id)?ic('check'):Math.max(0,(g.cnt[id]||0)-(lag[id]||0));return`<div class="opp ${id===g.att?'att':''} ${id===g.def?'def':''} ${id===activeId?'active':''} ${g.out.includes(id)?'out':''}" data-id="${esc(id)}"><div class="opp-avatar">${avatar(p)}${S.bets&&S.bets[me]===id?'<i class="bet">'+em('bull')+'</i>':''}</div><span class="player-name">${esc(p.name)}</span>${role?`<span class="player-role">${role}</span>`:''}<span class="card-count b${p.back}">${n}</span></div>`}).join('');
  $('#opps').dataset.count=playerIds.length;
  const currentTurn=`${g.att}:${g.def}:${g.taking?'taking':'play'}`;
  if(currentTurn!==turnKey){turnKey=currentTurn;turnStarted=Date.now()}
  const renderClock=()=>{const left=Math.max(0,30-Math.floor((Date.now()-turnStarted)/1000));$('#turn-label').textContent=g.taking?'Забирает карты':g.att===me?'Твой ход — атакуй':`Ход: ${P(g.att).name}`;$('#turn-time').textContent=left+'с';$('#turnbar').classList.toggle('warn',left<=5);$('#turnbar').classList.toggle('att',!g.taking);$('#turnbar').classList.toggle('def',!!g.taking);document.querySelector('#opps .active .opp-avatar')?.style.setProperty('--progress',left/30*100)};
  clearInterval(turnTimer);renderClock();turnTimer=setInterval(()=>{if(S?.g===g)renderClock()},1000);
- $('#deck').innerHTML=(g.deck>1?`<div class="card back b${myBack()} stack" data-rot="-6"><span class="stack-count">${g.deck}</span></div>`:'')+(g.deck?`${mkCard(g.tc,0).outerHTML.replace('class="card"','class="card tc" data-rot="90"')}`:`<div class="ts" style="color:${g.trump===1||g.trump===2?'#ff6b6b':'#fff'}">${SU[g.trump]}</div>`)+`${g.deck?`<div class="tchip ${g.trump===1||g.trump===2?'r':''}">${SU[g.trump]}</div>`:''}<div class="cap">козырь</div>`;
+ $('#deck').innerHTML=(g.deck>1?`<div class="card back b${myBack()} stack" data-rot="-6"><span class="stack-count">${g.deck}</span></div>`:'')+(g.deck?`${mkCard(g.tc,0).outerHTML.replace('class="card"','class="card tc" data-rot="90"')}`:`<div class="ts" style="color:${g.trump===1||g.trump===2?'#ff6b6b':'#fff'}">${ic(SUIT_ICON[SU[g.trump]])}</div>`)+`${g.deck?`<div class="tchip ${g.trump===1||g.trump===2?'r':''}">${ic(SUIT_ICON[SU[g.trump]])}</div>`:''}<div class="cap">козырь</div>`;
  const lockDiscard=anim&&roundEnded&&!took;
  if(lockDiscard){pileLock=Date.now()+2000;drawPile(prev.discard)}else if(Date.now()>pileLock)drawPile(g.discard);
  const cur={deck:rectOf($('#deck .stack')||$('#deck .tc')),tc:rectOf($('#deck .tc')),pile:rectOf($('#discard .dstack')),badge:{}};
@@ -392,7 +400,7 @@ function renderGame(){
  const selectedTargets=sel?g.table.map((t,i)=>({t,i})).filter(x=>!x.t.d&&beats(x.t.a,sel,g.trump)):[];
  if(g.finishing&&g.taking)st='Забираю карты…';
  else if(g.finishing)st='Отбой — карты уходят со стола…';
- else if(out)st='Ты вышел 🎉 Смотри, кто останется дураком';
+ else if(out)st='Ты вышел — смотри, кто останется дураком';
  else if(me===g.att&&!g.table.length)st='Твой ход — атакуй';
  else if(amDef)st=sel&&selectedTargets.length>1?'Выбери карту, которую побить':sel&&g.cfg.tr&&g.tr.includes(key(sel))?'Выбери действие: побить или перевести':g.taking?'Забираю карты — ждём подкидывания…':und?'Отбивайся или бери':'Ждём, не подкинут ли ещё';
  else st=g.table.length?(und?'Можно подкинуть карту того же ранга':'Подкинь или жми «Бито»'):`Ходит ${nm(g.att)}`;
@@ -429,8 +437,8 @@ function render21(){const g=S.g,me=S.me,L=S.lobby,bj=g.cfg.mode==='bj',P=id=>L.p
  show('g21');showReaction(S.reaction);clearInterval(turnTimer);preload(g.cfg.deck);
  const card=(c,id)=>c?mkCard(c,P(id).back).outerHTML:`<div class="card back b${P(id).back||0}"></div>`;
  const RES={bj:'Блэкджек!',win:'Победа',lose:'Проигрыш',push:'Ровно'};
- const tag=id=>bj&&g.over?`${RES[g.res[id]]} ${g.delta[id]>0?'+':''}${g.delta[id]}`:g.gold.includes(id)?'Два туза!':g.pts[id]>21?'Перебор':g.winners.includes(id)?'🏆':g.done.includes(id)&&!g.over?'Хватит':'';
- const extra=id=>bj?` · 💰${g.chips[id]}`:g.cfg.target?` · ★${g.series[id]||0}/${g.cfg.target}`:'';
+ const tag=id=>bj&&g.over?`${RES[g.res[id]]} ${g.delta[id]>0?'+':''}${g.delta[id]}`:g.gold.includes(id)?'Два туза!':g.pts[id]>21?'Перебор':g.winners.includes(id)?em('trophy'):g.done.includes(id)&&!g.over?'Хватит':'';
+ const extra=id=>bj?` ${ic('coins')}${g.chips[id]}`:g.cfg.target?` ${ic('star')}${g.series[id]||0}/${g.cfg.target}`:'';
  $('#opps21').innerHTML=g.order.filter(id=>id!==me).map(id=>`<div class="p21 ${id===g.turn?'turn':''} ${g.winners.includes(id)?'win':''}" data-id="${esc(id)}"><div class="av21">${avatar(P(id))}</div><span>${esc(P(id).name)}${extra(id)}</span><div class="fan21">${g.hands[id].map(c=>card(c,id)).join('')}</div><b>${g.pts[id]??'?'} ${tag(id)}</b></div>`).join('');
  $('#dealer21').innerHTML=bj?`<div>Дилер: <b>${g.dpts??'?'}</b></div><div class="fan21">${g.dealer.map(c=>card(c,me)).join('')}</div>`:'';
  $('#deck21').innerHTML=`<div class="card back b${myBack()}"></div><span>${g.deck}</span>`;
@@ -446,7 +454,7 @@ function render21(){const g=S.g,me=S.me,L=S.lobby,bj=g.cfg.mode==='bj',P=id=>L.p
   deal(hand,h,prev?.hands[me]);deal($('#dealer21 .fan21'),g.dealer,prev?.dealer);
   g.order.filter(id=>id!==me).forEach(id=>deal(document.querySelector(`.p21[data-id="${id}"] .fan21`),g.hands[id],prev?.hands[id]))}
  const mine=g.turn===me,end=Date.now()+g.left,nm=id=>esc(P(id).name);
- const tick=()=>{$('#st21').innerHTML=g.champ?`🏆 Серию выиграл ${nm(g.champ)}!`:g.over?(bj?'Раздача окончена':!g.winners.length?'Все перебрали':g.winners.length>1?'Ничья: '+g.winners.map(nm).join(', '):g.winners[0]===me?'Ты выиграл! 🎉':'Выиграл '+nm(g.winners[0])):(mine?'Твой ход':'Ходит '+nm(g.turn))+' · '+Math.max(0,Math.ceil((end-Date.now())/1000))+'с'};
+ const tick=()=>{$('#st21').innerHTML=g.champ?`${em('trophy')} Серию выиграл ${nm(g.champ)}!`:g.over?(bj?'Раздача окончена':!g.winners.length?'Все перебрали':g.winners.length>1?'Ничья: '+g.winners.map(nm).join(', '):g.winners[0]===me?'Ты выиграл!':'Выиграл '+nm(g.winners[0])):(mine?'Твой ход':'Ходит '+nm(g.turn))+' · '+Math.max(0,Math.ceil((end-Date.now())/1000))+'с'};
  clearInterval(timer21);tick();if(!g.over)timer21=setInterval(tick,1000);
  const btn=(a,l,c='')=>`<button class="btn ${c}" data-a="${a}">${l}</button>`;
  $('#acts21').innerHTML=g.over?btn('again',g.champ?'Новая серия':'Ещё раз')+(L.host===me?btn('lobby','Настройки стола','alt'):''):mine?btn('hit','Ещё')+btn('stand','Хватит','alt')+(bj&&n===2&&g.chips[me]>=g.bets[me]*2?btn('double','×2'):''):'';
@@ -461,7 +469,7 @@ const BACK_URLS=['blue.webp','red.webp','blue-ornate.webp','red-ornate.webp','ar
 const SKINS=[['classic','Классика'],['sepia','Сепия'],['night','Ночь'],['neon','Неон'],['pop','Яркая']];
 const THEMES=[['green','Сукно','#1a8a5c'],['blue','Море','#2f7ad6'],['wine','Бордо','#b02b45'],['night','Ночь','#3b3f5c'],['sunset','Закат','#d9733a']];
 const ACES=[['','Классика'],['plain','Простой'],['1','Сцена'],['2','Жирный'],['3','Орнамент'],['s1','Корона'],['s2','Дьюти'],['s3','Барокко'],['s4','Барокко 2'],['s5','Герб'],['s6','Орёл']];
-const EMOJIS=['❤️','😂','👍','😮','😡','👏','🤡','🔥','😭','🥶'],PHRASES=['Ну давай! 😏','Красиво!','Я думаю…','Быстрее!','Не повезло 😅','Это был блеф','GG'];
+const EMOJIS=['❤️','😂','👍','😮','😡','👏','🤡','🔥','😭','🥶'],PHRASES=['Ну давай!','Красиво!','Я думаю…','Быстрее!','Не повезло','Это был блеф','GG'];
 const fanMode=()=>localStorage.fan||'fan';
 function applyPrefs(){const d=document.documentElement.dataset;d.skin=localStorage.skin||'classic';d.size=localStorage.size||'m';d.theme=localStorage.theme||'green';
  const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
@@ -487,36 +495,36 @@ function playSounds({newOnes,added,roundEnded,took,g,prev,me,fresh}){
 function showReaction(r){if(!r||r.id===lastReaction||(r.age||0)>4500)return;lastReaction=r.id;sfx('pop');
  const av=r.from===S.me?null:document.querySelector(S.g?.type==='21'?`.p21[data-id="${r.from}"] .av21`:`.opp[data-id="${r.from}"] .opp-avatar`),rc=av?av.getBoundingClientRect():null;
  const cx=Math.max(90,Math.min(innerWidth-90,rc?rc.left+rc.width/2:innerWidth/2)),cy=rc?rc.bottom+6:innerHeight-200;
- const e=document.createElement('div');e.className='reaction-fx'+(r.text?' bubble':'');e.textContent=r.text||r.emoji;e.style.left=cx+'px';e.style.top=cy+'px';$('#fx').appendChild(e);
+ const e=document.createElement('div');e.className='reaction-fx'+(r.text?' bubble':'');if(r.text)e.textContent=r.text;else e.innerHTML=em(REACT[r.emoji]||'fire');e.style.left=cx+'px';e.style.top=cy+'px';$('#fx').appendChild(e);
  if(RM){setTimeout(()=>e.remove(),1500);return}
  e.animate([{opacity:0,transform:'translate(-50%,16px) scale(.5) rotate(-10deg)'},{opacity:1,transform:'translate(-50%,0) scale(1.15) rotate(4deg)',offset:.2},{opacity:1,transform:'translate(-50%,-14px) scale(1) rotate(-3deg)',offset:.75},{opacity:0,transform:'translate(-50%,-60px) scale(.85) rotate(6deg)'}],{duration:r.text?2400:1700,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>e.remove()}
-$('#emotions').innerHTML=`<div class="emo-row">${EMOJIS.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join('')}</div><div class="phr">${PHRASES.map((t,i)=>`<button type="button" data-p="${i}">${t}</button>`).join('')}</div>`;
+$('#emotions').innerHTML=`<div class="emo-row">${EMOJIS.map(e=>`<button type="button" data-e="${e}">${em(REACT[e])}</button>`).join('')}</div><div class="phr">${PHRASES.map((t,i)=>`<button type="button" data-p="${i}">${t}</button>`).join('')}</div>`;
 $('#emotion-button').onclick=()=>{$('#emotions').hidden=!$('#emotions').hidden};
 $('#emotions').onclick=e=>{const b=e.target.closest('button');if(!b)return;send(b.dataset.e?{t:'reaction',e:b.dataset.e}:{t:'reaction',p:+b.dataset.p});$('#emotions').hidden=true;hap()};
 // ---- ставки на дурака ----
 function openBets(){if(!S?.g)return;const g=S.g,cur=S.bets?.[S.me];
- modal(`<h3>🎯 Кто станет дураком?</h3><p style="opacity:.8;margin-top:0">Угадал — очко в табло. Ставку можно менять до конца партии.</p><div class="bets">${g.order.map(id=>{const p=S.lobby.players.find(x=>x.id===id)||{name:'?'};return`<button class="bet-row ${cur===id?'on':''}" data-id="${esc(id)}">${avatar(p)}<b>${esc(p.name)}${id===S.me?' (ты)':''}</b>${cur===id?'<em>✓ ставка</em>':''}</button>`}).join('')}</div><button class="btn alt" style="width:100%" id="bet-close">Закрыть</button>`);
- $('#mbox').onclick=e=>{if(e.target.closest('#bet-close'))return $('#modal').classList.remove('on');const b=e.target.closest('[data-id]');if(!b)return;send({t:'bet',id:b.dataset.id});hap();$('#modal').classList.remove('on');toast('Ставка принята 🎯')}}
+ modal(`<h3>${em('bull')} Кто станет дураком?</h3><p style="opacity:.8;margin-top:0">Угадал — очко в табло. Ставку можно менять до конца партии.</p><div class="bets">${g.order.map(id=>{const p=S.lobby.players.find(x=>x.id===id)||{name:'?'};return`<button class="bet-row ${cur===id?'on':''}" data-id="${esc(id)}">${avatar(p)}<b>${esc(p.name)}${id===S.me?' (ты)':''}</b>${cur===id?'<em>'+ic('check')+' ставка</em>':''}</button>`}).join('')}</div><button class="btn alt" style="width:100%" id="bet-close">Закрыть</button>`);
+ $('#mbox').onclick=e=>{if(e.target.closest('#bet-close'))return $('#modal').classList.remove('on');const b=e.target.closest('[data-id]');if(!b)return;send({t:'bet',id:b.dataset.id});hap();$('#modal').classList.remove('on');toast('Ставка принята')}}
 $('#bet-button').onclick=openBets;
 // ---- табло и финал ----
 function scoreHTML(sc){const rows=Object.values(sc).sort((a,b)=>b.fool-a.fool||b.first-a.first||a.name.localeCompare(b.name));if(!rows.length)return'';
- return`<div class="sc"><div class="sc-h">Табло дураков</div>${rows.map(r=>`<div class="sc-r"><b>${esc(r.name)}</b><span>🤡 ${r.fool}</span><span>🥇 ${r.first}</span><span>🎯 ${r.guess}</span><span class="g">${r.games} игр</span></div>`).join('')}</div>`}
+ return`<div class="sc"><div class="sc-h">Табло дураков</div>${rows.map(r=>`<div class="sc-r"><b>${esc(r.name)}</b><span>${em('clown')}${r.fool}</span><span>${em('gold')}${r.first}</span><span>${em('bull')}${r.guess}</span><span class="g">${r.games} игр</span></div>`).join('')}</div>`}
 function confetti(){if(RM)return;const cols=['#ffd24a','#ff5d8f','#4be3c1','#6aa8ff','#fff'];for(let i=0;i<46;i++){const p=document.createElement('i');p.className='cf';p.style.cssText=`left:${Math.random()*100}vw;background:${cols[i%5]};width:${6+Math.random()*6}px;height:${9+Math.random()*8}px`;$('#fx').appendChild(p);p.animate([{transform:'translateY(-20px) rotate(0)'},{transform:`translateY(${innerHeight+40}px) translateX(${(Math.random()-.5)*160}px) rotate(${360+Math.random()*540}deg)`}],{duration:1800+Math.random()*1800,delay:Math.random()*500,easing:'cubic-bezier(.3,.1,.6,1)',fill:'backwards'}).onfinish=()=>p.remove()}}
-function rain(ch){if(RM)return;for(let i=0;i<22;i++){const p=document.createElement('i');p.className='rn';p.textContent=ch;p.style.left=Math.random()*94+'vw';$('#fx').appendChild(p);p.animate([{transform:'translateY(-40px) rotate(0)'},{transform:`translateY(${innerHeight+40}px) rotate(${(Math.random()-.5)*120}deg)`}],{duration:2000+Math.random()*1600,delay:Math.random()*900,easing:'cubic-bezier(.4,0,.7,1)',fill:'backwards'}).onfinish=()=>p.remove()}}
+function rain(ch){if(RM)return;for(let i=0;i<22;i++){const p=document.createElement('i');p.className='rn';p.innerHTML=em(ch);p.style.left=Math.random()*94+'vw';$('#fx').appendChild(p);p.animate([{transform:'translateY(-40px) rotate(0)'},{transform:`translateY(${innerHeight+40}px) rotate(${(Math.random()-.5)*120}deg)`}],{duration:2000+Math.random()*1600,delay:Math.random()*900,easing:'cubic-bezier(.4,0,.7,1)',fill:'backwards'}).onfinish=()=>p.remove()}}
 const TITLES=['Дурак-дебютант','Дурак со стажем','Дурак-стахановец','Заслуженный дурак','Легенда дураков'];
 const ROASTS=['Козыри были, но не в этот раз','Карты не виноваты — виноват тот, кто ими ходил','Судьба — злодейка, а колода — предательница','Пора менять рубашку, может, повезёт','Хорошо, что играли не на деньги','Бито, но не забыто','В следующий раз точно отыграется','Сдавать надо было внимательнее'];
 function renderEnd(g,P,me){const e=$('#end');
  if(!g.over){e.classList.remove('on');e.innerHTML='';return}
  if(e.classList.contains('on'))return;
- const loser=g.loser,sc=S.score||{},fools=loser&&sc[loser]?sc[loser].fool:1,medals=['🥇','🥈','🥉'];
- const title=loser===me?'Ты — дурак! 🤡':loser?`Дурак — ${esc(P(loser).name)} 🤡`:'Ничья 🤝';
+ const loser=g.loser,sc=S.score||{},fools=loser&&sc[loser]?sc[loser].fool:1,medals=['gold','silver','bronze'].map(em);
+ const title=loser===me?`Ты — дурак! ${em('clown')}`:loser?`Дурак — ${esc(P(loser).name)} ${em('clown')}`:`Ничья ${em('shake')}`;
  const roast=loser?ROASTS[hash(S.room+fools+loser)%ROASTS.length]:'Никто не проиграл — так тоже бывает';
- const podium=g.out.map((id,i)=>`<li><span>${medals[i]||'✔'}</span>${esc(P(id).name)}</li>`).join('')+(loser?`<li class="lose"><span>🤡</span>${esc(P(loser).name)}</li>`:'');
+ const podium=g.out.map((id,i)=>`<li><span>${medals[i]||ic('check')}</span>${esc(P(id).name)}</li>`).join('')+(loser?`<li class="lose"><span>${em('clown')}</span>${esc(P(loser).name)}</li>`:'');
  const bets=S.bets||{},hit=Object.entries(bets).filter(([id,t])=>loser&&t===loser).map(([id])=>esc(P(id).name));
  e.classList.add('on');
- e.innerHTML=`<h2>${title}</h2>${loser?`<div class="rank">${TITLES[Math.min(4,Math.max(0,fools-1))]}</div>`:''}<p class="roast">${roast}</p><ol class="podium">${podium}</ol>${Object.keys(bets).length?`<p class="bl">🎯 ${hit.length?'Угадали: '+hit.join(', '):'Никто не угадал'}</p>`:''}${scoreHTML(sc)}<button class="btn" id="again">Ещё раз</button>`;
+ e.innerHTML=`<h2>${title}</h2>${loser?`<div class="rank">${TITLES[Math.min(4,Math.max(0,fools-1))]}</div>`:''}<p class="roast">${roast}</p><ol class="podium">${podium}</ol>${Object.keys(bets).length?`<p class="bl">${em('bull')} ${hit.length?'Угадали: '+hit.join(', '):'Никто не угадал'}</p>`:''}${scoreHTML(sc)}<button class="btn" id="again">Ещё раз</button>`;
  $('#again').onclick=()=>send({t:'again'});
- if(loser===me){sfx('lose');rain('🤡')}else{sfx('win');confetti()}}
+ if(loser===me){sfx('lose');rain('clown')}else{sfx('win');confetti()}}
 // ---- настройки ----
 function openSettings(){const box=$('#mbox'),top=box.scrollTop,cur=k=>localStorage[k];
  const chip=(k,v,l,on)=>`<button class="chip ${on?'on':''}" data-k="${k}" data-v="${v}">${l}</button>`;
@@ -539,4 +547,5 @@ function openSettings(){const box=$('#mbox'),top=box.scrollTop,cur=k=>localStora
 $('#bk').onclick=openSettings;$('#cfg-button').onclick=openSettings;
 applyPrefs();pickGame();
 </script>
-<script src="/assets/poker-ui.js?v=1"></script></body></html>
+<script src="/assets/poker-ui.js?v=2"></script><script src="/assets/extras.js?v=1"></script>
+<script>if(IS_DISCORD)document.write('<script src="/assets/discord.bundle.js?v=1"><\/script>')</script></body></html>

@@ -1,1 +1,20 @@
-{"name":"durak-tg","version":"1.0.0","type":"module","scripts":{"start":"node server.js"},"dependencies":{"grammy":"^1.30.0","ws":"^8.18.0"}}
+{
+  "name": "durak-tg",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "build:discord": "esbuild client/discord.js --bundle --minify --format=iife --outfile=assets/discord.bundle.js"
+  },
+  "dependencies": {
+    "grammy": "^1.30.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@discord/embedded-app-sdk": "^2.5.0",
+    "esbuild": "^0.28.2"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}

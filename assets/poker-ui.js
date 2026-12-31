@@ -1,5 +1,5 @@
 // клиент покера: использует $, S, send, mkCard, flyIn, rectOf из index.html
-document.body.insertAdjacentHTML('afterbegin',`<div id="poker" class="scr"><div id="toolbar"><button class="tbtn" data-a="emo">🙂</button><button class="tbtn" data-a="cfg">⚙️</button><button class="tbtn" data-a="help">?</button><button class="tbtn exit-game" data-a="exit">×</button></div>
+document.body.insertAdjacentHTML('afterbegin',`<div id="poker" class="scr"><div id="toolbar"><button class="tbtn" data-a="emo" aria-label="Эмоции"></button><button class="tbtn" data-a="cfg" aria-label="Настройки"></button><button class="tbtn" data-a="help" aria-label="Комбинации"></button><button class="tbtn exit-game" data-a="exit" aria-label="Выйти из стола"></button></div>
 <div class="ptable"><div class="felt"></div><div class="pmid"><div id="ppot"></div><div id="pboard"></div><div id="pstack"></div></div><div id="pseats"></div></div><div id="pbar"></div><div id="pinfo"></div><div id="pcombo"></div><div id="pacts"></div></div>`);
 const POKER_HELP=`<h3>Комбинации в покере</h3><p class="help-intro">Собери лучшую комбинацию из пяти карт. Сверху — самая сильная.</p><div class="combo-help">
 <div class="combo-row"><div class="demo-cards red"><i>10♥</i><i>J♥</i><i>Q♥</i><i>K♥</i><i>A♥</i></div><b>Роял-флеш</b><span>10, валет, дама, король и туз одной масти.</span></div>
@@ -46,7 +46,7 @@ function renderPoker(){const g=S.g,me=S.me,L=S.lobby,P=id=>L.players.find(p=>p.i
  if(g.over){const hit=new Set(g.win5.map(c=>c.r+'-'+c.s));document.querySelectorAll('#poker .card[data-k]').forEach(e=>e.classList.toggle('hit',hit.has(e.dataset.k)))}
  $('#ppot').textContent='Банк: '+g.pot;$('#pstack').innerHTML=g.over?'':chipsHTML(g.pot-Object.values(g.in).reduce((a,b)=>a+b,0));
  if(g.over&&!PK.done){PK.done=true;Object.keys(g.wins).forEach(id=>chipFly($('#ppot'),PK.seat[id].s,10,500));if(g.wins[me]){sfx('win');confetti()}}
- $('#pinfo').textContent=g.over?(g.champ?'🏆 Чемпион: '+g.names[g.champ]:'Раздача окончена'):(g.turn===me?'Твой ход':g.turn?'Ходит '+g.names[g.turn]:'…')+(g.my?' · '+g.my:'');
+ $('#pinfo').innerHTML=g.over?(g.champ?em('trophy')+' Чемпион: '+esc(g.names[g.champ]):'Раздача окончена'):esc((g.turn===me?'Твой ход':g.turn?'Ходит '+g.names[g.turn]:'…')+(g.my?' · '+g.my:''));
  $('#pcombo').innerHTML=g.myHint?`<b>Комбинация: ${g.myHint.made}</b><span>${g.myHint.hint}</span>`:'';
  clearInterval(pkTimer);const end=Date.now()+g.left,bar=$('#pbar');const tick=()=>bar.style.width=g.turn?Math.max(0,(end-Date.now())/(g.cfg.sec*10))+'%':'0';tick();pkTimer=setInterval(tick,200);
  pkActions(g,me,L.host===me)}

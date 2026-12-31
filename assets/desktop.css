@@ -1,0 +1,126 @@
+/* ===== общее: иконки и плавность ===== */
+.ic{width:1.3em;height:1.3em;flex:none;vertical-align:-.28em;fill:currentColor}
+.em{width:1.35em;height:1.35em;vertical-align:-.3em;pointer-events:none;-webkit-user-drag:none}
+button .ic,button .em,.btn *,.tbtn *{pointer-events:none}
+.btn .ic{margin-right:.45em}
+.tbtn .ic{width:21px;height:21px}
+.suit .ic{width:1em;height:1em}
+.ts .ic{width:.8em;height:.8em}
+.tchip .ic{width:68%;height:68%}
+.ic-heart,.ic-diamond{color:inherit}
+.demo-cards .ic,.mbox p .ic{width:1em;height:1em}
+.bet .em{width:20px;height:20px}
+.sc-r span{display:flex;align-items:center;justify-content:flex-end;gap:3px;min-width:44px}
+.podium li{align-items:center}
+.emo-row .em{width:30px;height:30px}
+.reaction-fx .em{width:1.2em;height:1.2em}
+.rn .em{width:36px;height:36px}
+h2 .em,h3 .em{width:1.1em;height:1.1em}
+.btn,.tbtn,.chip,.th,.seg button,.emo-row button,.phr button,.bet-row{transition:transform .16s cubic-bezier(.2,.8,.3,1),filter .16s,background-color .2s,border-color .2s,color .2s,opacity .2s}
+@media(hover:hover){
+ .btn:not([disabled]):hover{transform:translateY(-2px);filter:brightness(1.07)}
+ .tbtn:hover,.chip:hover,.th:hover,.seg button:not([disabled]):hover,.phr button:hover,.bet-row:hover{transform:translateY(-1px);filter:brightness(1.2)}
+ .emo-row button:hover{transform:scale(1.2)}
+}
+.btn:not([disabled]):active{transform:translateY(3px)}
+.modal.on{animation:fadeIn .2s ease both}
+.modal.on .mbox{animation:boxIn .28s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes boxIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
+#poker .tbtn.abort,.tbtn.abort{display:none}
+body.can-abort #toolbar .tbtn.abort{display:grid}
+#watch{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);transform:translateX(-50%);z-index:25;display:flex;gap:8px;align-items:center;white-space:nowrap;padding:6px 14px;border-radius:20px;background:#031c13e6;font:600 13px system-ui;pointer-events:none}
+#watch[hidden]{display:none}
+body.spectator #action-panel,body.spectator #acts21,body.spectator #pacts,body.spectator #bet-button,body.spectator #end #again{display:none!important}
+html.discord #room-entry,html.discord #resume,html.discord .room-panel,html.discord [onclick="chooseExit(true)"]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== широкий экран: макет 1920×1080, --u = один пиксель макета ===== */
+:root.wide #menu,:root.wide #lobby,:root.wide .mbox,:root.wide #toast,:root.wide #emotions,:root.wide #watch{zoom:max(.62,calc(var(--z) * 1.4))}
+:root.wide .mbox{max-width:520px;max-height:calc(88vh / max(.62, var(--z) * 1.4))}
+:root.wide #menu h1{font-size:110px}
+
+:root.wide #lobby.on{display:grid;grid-template-columns:420px 520px;justify-content:center;align-content:safe center;column-gap:18px}
+:root.wide #lobby>h1,:root.wide #lobby>.lobby-actions{grid-column:1/-1}
+:root.wide #lobby>h1{text-align:center}
+:root.wide #lobby>.panel{grid-column:1}
+:root.wide #lobby>.panel:nth-of-type(5){grid-column:2;grid-row:2/span 4;align-self:start}
+:root.wide #lobby>.lobby-spacer{display:none}
+:root.wide #lobby>.lobby-actions{flex-direction:row;justify-content:center;width:auto!important}
+:root.wide #lobby>.lobby-actions .btn{min-width:220px}
+
+:root.wide #toolbar{position:absolute;left:calc(var(--u)*24);right:calc(var(--u)*24);top:calc(var(--u)*20);height:auto;z-index:12;gap:calc(var(--u)*14);pointer-events:none}
+:root.wide #toolbar .tbtn{pointer-events:auto;width:max(34px,calc(var(--u)*60));height:max(34px,calc(var(--u)*60))}
+:root.wide #toolbar .tbtn .ic{width:55%;height:55%}
+
+/* дурак */
+:root.wide #game{--tw:calc(var(--u)*118*var(--zs));--cw:var(--tw);--hcw:calc(var(--u)*150*var(--zs));padding:calc(var(--u)*14) calc(var(--u)*40) 0}
+:root.wide #opps{justify-content:center;gap:calc(var(--u)*24);min-height:calc(var(--u)*176);padding:calc(var(--u)*8) calc(var(--u)*240) 0}
+:root.wide #opps .opp{flex:0 1 calc(var(--u)*210);height:calc(var(--u)*168);gap:calc(var(--u)*6)}
+:root.wide #game .opp-avatar{width:calc(var(--u)*92);height:calc(var(--u)*92);margin:0}
+:root.wide #game .opp.active .opp-avatar{width:calc(var(--u)*100);height:calc(var(--u)*100);padding:calc(var(--u)*6)}
+:root.wide #game .opp-avatar .av{font-size:calc(var(--u)*38)}
+:root.wide .player-name{font-size:max(11px,calc(var(--u)*22));line-height:1.2}
+:root.wide .player-role{font-size:max(10px,calc(var(--u)*18));line-height:1.1}
+:root.wide #game .card-count{right:calc(50% - var(--u)*92);width:calc(var(--u)*46);height:calc(var(--u)*64);font-size:calc(var(--u)*24)}
+:root.wide .bet .em{width:calc(var(--u)*34);height:calc(var(--u)*34)}
+:root.wide #turnbar{height:calc(var(--u)*56);flex-basis:calc(var(--u)*56);font-size:max(12px,calc(var(--u)*25))}
+:root.wide #turnbar .turn-time{font-size:max(12px,calc(var(--u)*23))}
+:root.wide #mid{margin:calc(var(--u)*6) calc(var(--u)*130) 0;gap:calc(var(--u)*20)}
+:root.wide #mid::before{content:'';position:absolute;inset:0;border-radius:999px;background:radial-gradient(ellipse at 50% 42%,var(--t1),var(--t2) 68%,var(--ink));border:calc(var(--u)*18) solid #43250f;box-shadow:0 0 0 calc(var(--u)*3) var(--gold),0 0 0 calc(var(--u)*9) #241207,inset 0 0 0 2px #f1c46a66,inset 0 0 calc(var(--u)*80) #000b,0 calc(var(--u)*22) calc(var(--u)*50) #000a}
+:root.wide #side{position:relative;z-index:1;margin-left:calc(var(--u)*90);width:calc(var(--tw)*1.9);gap:calc(var(--u)*40)}
+:root.wide #table{position:relative;z-index:1;margin-right:calc(var(--u)*230);gap:calc(var(--u)*18) calc(var(--u)*30)}
+:root.wide .cap{font-size:max(11px,calc(var(--u)*18))}
+:root.wide #status{font-size:max(13px,calc(var(--u)*25));min-height:calc(var(--u)*38);margin:calc(var(--u)*14) 0 0}
+:root.wide #hand{height:calc(var(--hcw)*1.4 + var(--u)*56)}
+:root.wide #action-panel{right:calc(var(--u)*56);bottom:calc(var(--u)*44)}
+:root.wide #action-panel .btn{min-width:calc(var(--u)*220);padding:calc(var(--u)*18) calc(var(--u)*24);font-size:max(14px,calc(var(--u)*26))}
+:root.wide #acts{gap:calc(var(--u)*14)}
+:root.wide .btn[data-a=pass]::after,:root.wide .btn[data-a=take]::after,:root.wide .btn[data-a=tr]::after{display:inline-block;margin-left:.6em;padding:0 .45em;border-radius:5px;background:#0002;font-size:.65em;vertical-align:middle}
+:root.wide .btn[data-a=pass]::after{content:'Пробел'}:root.wide .btn[data-a=take]::after{content:'T'}:root.wide .btn[data-a=tr]::after{content:'R'}
+:root.wide #table-hint{font-size:max(13px,calc(var(--u)*22));max-width:none}
+:root.wide .burst{font-size:calc(var(--u)*86)}
+:root.wide .reaction-fx{font-size:calc(var(--u)*100)}
+:root.wide .reaction-fx.bubble{font-size:max(14px,calc(var(--u)*24));max-width:calc(var(--u)*340)}
+:root.wide #end{gap:calc(var(--u)*14)}
+:root.wide #end h2{font-size:max(34px,calc(var(--u)*72))}
+:root.wide #end .sc{width:min(460px,90%)}
+
+/* 21 */
+:root.wide #g21{--tw:calc(var(--u)*112*var(--zs));--hcw:calc(var(--u)*152*var(--zs));padding:calc(var(--u)*24) calc(var(--u)*60)}
+:root.wide #opps21{gap:calc(var(--u)*30);min-height:calc(var(--u)*330);padding:0 calc(var(--u)*220)}
+:root.wide .p21{max-width:calc(var(--u)*270);font-size:max(11px,calc(var(--u)*22));gap:calc(var(--u)*8)}
+:root.wide .p21 b{font-size:max(12px,calc(var(--u)*26))}
+:root.wide .av21{width:calc(var(--u)*84);height:calc(var(--u)*84)}
+:root.wide #center21{gap:calc(var(--u)*18)}
+:root.wide #dealer21,:root.wide #st21{font-size:max(13px,calc(var(--u)*30))}
+:root.wide #me21{font-size:max(12px,calc(var(--u)*27))}
+:root.wide #hand21{height:calc(var(--hcw)*1.4 + var(--u)*46)}
+:root.wide #acts21 .btn{max-width:calc(var(--u)*300);font-size:max(14px,calc(var(--u)*27));padding:calc(var(--u)*18)}
+
+/* покер */
+:root.wide #poker{padding:calc(var(--u)*16) calc(var(--u)*40)}
+:root.wide #poker .ptable{margin:calc(var(--u)*90) calc(var(--u)*200) calc(var(--u)*70)}
+:root.wide #poker .felt::after{font-size:calc(var(--u)*54)}
+:root.wide #pboard{--cw:calc(var(--u)*108);gap:calc(var(--u)*10)}
+:root.wide .seat{--cw:calc(var(--u)*86)}
+:root.wide .seat.me{--cw:calc(var(--u)*118)}
+:root.wide .plate{font-size:max(11px,calc(var(--u)*22));min-width:calc(var(--u)*160)}
+:root.wide #ppot,:root.wide .pbet{font-size:max(12px,calc(var(--u)*25))}
+:root.wide .tag{font-size:max(10px,calc(var(--u)*18))}
+:root.wide #pinfo{font-size:max(12px,calc(var(--u)*25))}
+:root.wide #pcombo{font-size:max(12px,calc(var(--u)*21))}
+:root.wide #pcombo span{font-size:max(11px,calc(var(--u)*17));max-width:none}
+:root.wide #pacts{min-height:calc(var(--u)*80);justify-content:center;align-items:center;flex-wrap:nowrap}
+:root.wide #pacts .btn{flex:0 0 calc(var(--u)*240);font-size:max(13px,calc(var(--u)*24));padding:calc(var(--u)*16)}
+:root.wide #pacts .rz{order:2;width:calc(var(--u)*640)}
+:root.wide #pacts .rz .btn{flex:none}
+
+/* правки: рука не обрезается, плашка зрителя не закрывает карты, сукно в 21 */
+#watch{bottom:auto;top:calc(env(safe-area-inset-top) + 52px);left:auto;right:10px;transform:none}
+:root.wide #watch{top:calc(var(--u)*70);right:20px}
+:root.wide #hand{height:calc(var(--hcw)*1.4 + var(--u)*96)}
+:root.wide #hand .card{bottom:calc(var(--u)*52)}
+:root.wide #lobby .lobby-actions{background:none}
+body.spectator #status{display:none}
+:root.wide #center21{align-self:center;width:min(100%,calc(var(--u)*1300));margin:calc(var(--u)*20) 0;border-radius:999px;background:radial-gradient(ellipse at 50% 42%,var(--t1),var(--t2) 70%,var(--ink));border:calc(var(--u)*18) solid #43250f;box-shadow:0 0 0 calc(var(--u)*3) var(--gold),0 0 0 calc(var(--u)*9) #241207,inset 0 0 calc(var(--u)*70) #000a,0 calc(var(--u)*20) calc(var(--u)*46) #000a}

@@ -3,3 +3,5 @@
 node_modules
 server-task.log
 .card-assets-cc0
+.env
+.tools
