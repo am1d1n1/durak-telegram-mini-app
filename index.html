@@ -225,7 +225,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function conn(){ws=new WebSocket(backend.replace(/^http/,'ws'));
  ws.onopen=()=>send({t:'join',session:window.DC?.session,instance:window.DC?.instance,room,bot:botMode,diff:botDiff,deck:36,game:botMode&&myGame()==='21'?'durak':myGame(),initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Гость',back:myBack()});
  // Wait briefly for Discord OAuth so the real nickname and avatar are sent on join.
- ws.onopen=()=>{const wait=window.DCReady||Promise.resolve(null);Promise.race([wait,new Promise(r=>setTimeout(r,2500))]).then(()=>send({t:'join',session:window.DC?.session,instance:window.DC?.instance,room,bot:botMode,diff:botDiff,deck:36,game:botMode&&myGame()==='21'?'durak':myGame(),initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Guest',back:myBack()}))};
+ ws.onopen=()=>{const wait=window.DCReady||Promise.resolve(null);Promise.race([wait,new Promise(r=>setTimeout(r,2500))]).then(()=>send({t:'join',session:window.DC?.session,instance:window.DC?.instance,voice:window.DC?.voice,room,bot:botMode,diff:botDiff,deck:36,game:botMode&&myGame()==='21'?'durak':myGame(),initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Guest',back:myBack()}))};
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.err){toast(m.err);if(!S){joined=false;show('menu')}return}S=m;render()};
  ws.onclose=()=>{if(joined){toast('Соединение с игрой потеряно');setTimeout(conn,1500)}}}
 const show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));

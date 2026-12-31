@@ -23,6 +23,7 @@ async function boot() {
   let last = '', timer = null, pending = null;
   return {
     session, name, instance: sdk.instanceId,
+    voice: sdk.guildId && sdk.channelId ? `${sdk.guildId}:${sdk.channelId}` : '',
     invite: () => sdk.commands.openInviteDialog(),
     presence(details, state) {
       const next = details + '|' + state;

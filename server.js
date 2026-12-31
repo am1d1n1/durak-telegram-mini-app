@@ -186,7 +186,7 @@ wss.on('connection',ws=>{let R,me;
    if(!u)return err('Не удалось авторизоваться');
    let id=String(m.room||'x').replace(/[^\w-]/g,'').slice(0,40)||'x';
    // одна активность в голосовом канале = один стол (для игры с ботом — личный)
-   if(dc&&m.instance)id='dc:'+crypto.createHash('sha256').update(String(m.instance)+(m.bot?'|'+u.id+'|'+m.room:'')).digest('hex').slice(0,30);
+   if(dc&&(m.voice||m.instance)){const scope=m.voice?`voice:${m.voice}`:`instance:${m.instance}`;id='dc:'+crypto.createHash('sha256').update(scope+(m.bot?'|'+u.id+'|'+m.room:'')).digest('hex').slice(0,30)}
    R=rooms.get(id);if(!R){R={id,players:[],host:u.id,cfg:{deck:[36,52].includes(+m.deck)?+m.deck:36,tr:false,thr:'all',game:m.game==='poker'?'poker':m.game==='21'&&!m.bot?'21':'durak',open:false,gold:true,mode:'ochko',sec:30,target:0,bet:50},g:null,botRoom:!!m.bot,botDiff:['easy','normal','hard'].includes(m.diff)?m.diff:'normal'};rooms.set(id,R)}
    if(m.bot&&!R.botRoom)return err('Комната уже создана без бота');
    if(!!m.bot!==!!R.botRoom)return err(R.botRoom?'Это сохранённая bot-комната. Нажми «Продолжить игру».':'Это обычная комната без бота.');
