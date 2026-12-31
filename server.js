@@ -5,6 +5,7 @@ try{process.loadEnvFile(path.join(dir,'.env'))}catch{}
 const E=process.env;
 const base=E.APP_SHORT?`https://t.me/${E.BOT_USERNAME}/${E.APP_SHORT}`:`https://t.me/${E.BOT_USERNAME}`;
 const assetsDir=path.join(dir,'assets');
+const pagesDir=path.join(dir,'pages');
 // ---------- Discord Activity ----------
 const DC_ID=E.DISCORD_CLIENT_ID||'',DC_SECRET=E.DISCORD_CLIENT_SECRET||'';
 const sessKey=crypto.createHash('sha256').update('durak-session|'+(DC_SECRET||crypto.randomBytes(32).toString('hex'))).digest();
@@ -27,6 +28,12 @@ function token(q,r){let body='';q.on('data',c=>{body+=c;if(body.length>4096)q.de
 const srv=http.createServer((q,r)=>{let u,rel;try{u=new URL(q.url||'/','http://localhost').pathname;rel=decodeURIComponent(u).replace(/^\/+/,'')}catch{r.writeHead(400);return r.end()}
 if(u==='/api/config')return json(r,200,{clientId:DC_ID});
 if(u==='/api/token'&&q.method==='POST')return token(q,r);
+if(u==='/terms'||u==='/terms.html'||u==='/privacy'||u==='/privacy.html'){
+ const name=u.startsWith('/privacy')?'privacy.html':'terms.html';
+ const file=path.join(pagesDir,name);
+ try{r.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'public,max-age=3600'});return r.end(fs.readFileSync(file))}
+ catch{r.writeHead(404);return r.end('Not found')}
+}
 const file=path.resolve(dir,rel);if(rel.startsWith('assets/')&&file.startsWith(assetsDir)){const ext=path.extname(file).toLowerCase(),type={'.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.webp':'image/webp','.css':'text/css','.js':'text/javascript'}[ext]||'application/octet-stream';fs.readFile(file,(e,data)=>{if(e){r.writeHead(404);return r.end('Not found')}r.writeHead(200,{'content-type':type,'cache-control':'public,max-age=604800'});r.end(data)})}else{r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(fs.readFileSync(path.join(dir,'index.html')))}});
 const wss=new WebSocketServer({server:srv,maxPayload:4096}),rooms=new Map();
 setInterval(()=>wss.clients.forEach(c=>c.readyState===1&&c.ping()),30000); // чтобы прокси не рвали тихие соединения
