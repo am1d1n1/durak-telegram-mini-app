@@ -481,13 +481,16 @@ function applyPrefs(){const d=document.documentElement.dataset;d.skin=localStora
  const i=new Image();i.src=BACK_URLS[myBack()]}
 function refreshGame(){if(S?.g?.type==='21'){if($('#g21').classList.contains('on'))render21();return}if(S?.g&&$('#game').classList.contains('on')){resetGameDom();renderGame()}}
 // ---- звук (синтез, без файлов) ----
-let ac=null;const sndOn=()=>localStorage.snd!=='0';
+let ac=null,musicTimer=null,musicStep=0;const sndOn=()=>localStorage.snd!=='0',musicOn=()=>localStorage.music==='1';
 function actx(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{}}if(ac&&ac.state==='suspended')ac.resume();return ac}
 function tone(f,d=.1,type='sine',v=.12,slide=0,delay=0){const c=actx();if(!c||!sndOn())return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d=.08,v=.1,hp=2000,delay=0){const c=actx();if(!c||!sndOn())return;const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime+delay;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.buffer=b;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}
 const SFX={deal:()=>noise(.05,.07,3500),play:()=>{noise(.07,.13,1800);tone(150,.08,'triangle',.09,-70)},swoosh:()=>{noise(.3,.09,700);tone(300,.25,'sine',.03,-180)},take:()=>{noise(.16,.1,900);tone(220,.2,'triangle',.07,-90,.04)},pop:()=>tone(620,.09,'sine',.1,380),turn:()=>{tone(740,.12,'sine',.07);tone(988,.18,'sine',.06,0,.1)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.1,0,i*.12)),lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,.28,'sawtooth',.06,0,i*.16))};
 const sfx=n=>{try{SFX[n]&&SFX[n]()}catch{}};
-addEventListener('pointerdown',()=>actx(),{once:true});
+function musicStop(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function musicStart(){if(!musicOn())return;const c=actx();if(!c||musicTimer)return;const notes=[196,233,262,294,330,294,262,233];musicTimer=setInterval(()=>{if(!musicOn())return musicStop();const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=notes[musicStep++%notes.length];g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.018,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.62);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.65)},700)}
+function musicSync(){musicOn()?musicStart():musicStop()}
+addEventListener('pointerdown',()=>{actx();musicSync()});
 function playSounds({newOnes,added,roundEnded,took,g,prev,me,fresh}){
  newOnes.forEach((o,i)=>setTimeout(()=>sfx('play'),380+i*90));
  if(fresh)for(let i=0;i<Math.min(added.length,6);i++)setTimeout(()=>sfx('deal'),i*140);
@@ -545,13 +548,15 @@ function openSettings(){const box=$('#mbox'),top=box.querySelector('.set-body')?
    +row('Вибрация',seg2('vib',[['1','Включена'],['0','Выключена']],cur('vib')==='0'?'0':'1'))};
  modal(`<header class="set-head"><h3>Настройки</h3><nav class="tabs">${[['cards','Карты'],['table','Стол'],['sound','Звук']].map(([v,l])=>`<button class="${setTab===v?'on':''}" data-tab="${v}">${l}</button>`).join('')}</nav></header>
  <div class="set-body">${pages[setTab]}</div><button class="btn" id="set-done">Готово</button>`);
- box.classList.add('set');box.querySelector('.set-body').scrollTop=top;
+ box.classList.add('set');
+ if(setTab==='sound')box.querySelector('.set-body').insertAdjacentHTML('beforeend',`<section class="sg"><h4>\u0424\u043e\u043d\u043e\u0432\u0430\u044f \u043c\u0443\u0437\u044b\u043a\u0430</h4><div class="pick">${[['1','\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c'],['0','\u0412\u044b\u043a\u043b\u044e\u0447\u0438\u0442\u044c']].map(([v,l])=>`<button class="chip ${musicOn()&&v==='1'||!musicOn()&&v==='0'?'on':''}" data-k="music" data-v="${v}">${l}</button>`).join('')}</div></section>`);
+ box.querySelector('.set-body').scrollTop=top;
  box.onclick=e=>{const t=e.target;if(t.closest('#set-done'))return $('#modal').classList.remove('on');
   const tab=t.closest('[data-tab]'),b=t.closest('[data-back]'),a=t.closest('[data-ace]'),k=t.closest('[data-k]');
   if(tab){setTab=tab.dataset.tab;box.querySelector('.set-body').scrollTop=0}
   else if(b){localStorage.back=b.dataset.back;send({t:'back',b:+b.dataset.back});applyPrefs();refreshGame()}
   else if(a){a.dataset.ace?localStorage.ace=a.dataset.ace:localStorage.removeItem('ace');refreshGame()}
-  else if(k){localStorage[k.dataset.k]=k.dataset.v;applyPrefs();if(k.dataset.k==='snd')sfx('pop');refreshGame()}
+  else if(k){localStorage[k.dataset.k]=k.dataset.v;applyPrefs();if(k.dataset.k==='snd')sfx('pop');if(k.dataset.k==='music')musicSync();refreshGame()}
   else return;e.stopPropagation();hap();openSettings()}}
 $('#bk').onclick=openSettings;$('#cfg-button').onclick=openSettings;
 applyPrefs();pickGame();

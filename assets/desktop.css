@@ -34,6 +34,11 @@ body.can-abort #toolbar .tbtn.abort{display:grid}
 body.spectator #action-panel,body.spectator #acts21,body.spectator #pacts,body.spectator #bet-button,body.spectator #end #again{display:none!important}
 html.discord #room-entry,html.discord #resume,html.discord .room-panel,html.discord [onclick="chooseExit(true)"]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@keyframes tableBreathe{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.035) saturate(1.04)}}
+.felt,#center21{animation:tableBreathe 7s ease-in-out infinite;transform-origin:center}
+.card{will-change:transform,filter}
+@media(hover:hover){.card:hover{filter:brightness(1.06) drop-shadow(0 9px 14px #0005)}}
+.btn:not([disabled]):focus-visible,.tbtn:focus-visible,.chip:focus-visible,.th:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
 /* ===== широкий экран: макет 1920×1080, --u = один пиксель макета ===== */
 :root.wide #menu,:root.wide #lobby,:root.wide .mbox,:root.wide #toast,:root.wide #emotions,:root.wide #watch{zoom:max(.62,calc(var(--z) * 1.4))}
