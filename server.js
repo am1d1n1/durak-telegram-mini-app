@@ -18,11 +18,11 @@ function token(q,r){let body='';q.on('data',c=>{body+=c;if(body.length>4096)q.de
  const{code}=JSON.parse(body);if(!DC_ID||!DC_SECRET)return json(r,500,{error:'discord is not configured'});
  const t=await(await fetch('https://discord.com/api/oauth2/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},
   body:new URLSearchParams({client_id:DC_ID,client_secret:DC_SECRET,grant_type:'authorization_code',code:String(code)})})).json();
- if(!t.access_token)return json(r,401,{error:'bad code'});
+ if(!t.access_token){console.error('discord oauth:',t.error,t.error_description);return json(r,401,{error:t.error||'bad code'})}
  const u=await(await fetch('https://discord.com/api/users/@me',{headers:{authorization:'Bearer '+t.access_token}})).json();
  if(!u.id)return json(r,401,{error:'no user'});
- const name=String(u.global_name||u.username).slice(0,24),photo=u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128`:'';
- json(r,200,{access_token:t.access_token,name,session:sign({id:'d'+u.id,name,photo,exp:Date.now()+43200000})})
+ const name=String(u.global_name||u.username).slice(0,24),photo=u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128`:`https://cdn.discordapp.com/embed/avatars/${Number((BigInt(u.id)>>22n)%6n)}.png`;
+ json(r,200,{access_token:t.access_token,name,photo,session:sign({id:'d'+u.id,name,photo,exp:Date.now()+43200000})})
 }catch(e){console.error('discord token:',e.message);json(r,400,{error:'bad request'})}})}
 
 const srv=http.createServer((q,r)=>{let u,rel;try{u=new URL(q.url||'/','http://localhost').pathname;rel=decodeURIComponent(u).replace(/^\/+/,'')}catch{r.writeHead(400);return r.end()}
@@ -182,6 +182,7 @@ wss.on('connection',ws=>{let R,me;
    let u=m.initData&&E.BOT_TOKEN?auth(m.initData):null;
    const dc=m.session?unsign(m.session):null;if(dc)u=dc;
    if(!u&&m.session)return err('Сессия Discord устарела — перезапусти активность');
+   if(!u&&m.discord)return err('Вход через Discord не прошёл. Перезапусти активность');
    if(!u&&E.ALLOW_GUEST)u={id:'g'+String(m.gid).slice(0,20),name:String(m.name||'Гость').slice(0,20)};
    if(!u)return err('Не удалось авторизоваться');
    let id=String(m.room||'x').replace(/[^\w-]/g,'').slice(0,40)||'x';
@@ -197,7 +198,7 @@ wss.on('connection',ws=>{let R,me;
    if(!p){if(R.botRoom&&R.players.some(x=>!x.bot)){R=null;return err('Это чужой стол с ботами')}
     if(R.g||R.players.length>=maxFor(R)){R.spec=R.spec||new Map();R.spec.set(u.id,{id:u.id,name:u.name,photo:u.photo||'',back:0,ws});me=u.id;return push(R)}
     p={id:u.id,name:u.name,photo:u.photo||''};R.players.push(p)}
-   p.ws=ws;p.photo=u.photo||p.photo||'';p.back=Number.isInteger(+m.back)&&+m.back>=0&&+m.back<=8?+m.back:0;me=u.id;return push(R)}
+   p.ws=ws;p.name=u.name;p.photo=u.photo||p.photo||'';p.back=Number.isInteger(+m.back)&&+m.back>=0&&+m.back<=8?+m.back:0;me=u.id;return push(R)}
   if(!R)return;const g=R.g,p=R.players.find(x=>x.id===me);if(!p&&m.t!=='reaction')return;if(g?.finishing&&!['reaction','bet','abort'].includes(m.t)){push(R);return}
   const card=()=>g?.hands[me]?.find(x=>x.r===m.c?.r&&x.s===m.c?.s);
   const drop=k=>g.hands[me].splice(g.hands[me].indexOf(k),1);

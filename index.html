@@ -165,7 +165,6 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}.bi{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;text-align:center;opacity:.75;cursor:pointer}.bi .card{--cw:54px}.bi.on{opacity:1}.bi.on .card{box-shadow:0 0 0 3px var(--gold)}
 .agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px}.ai{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;text-align:center;opacity:.75;cursor:pointer}.ai img{width:100%;border-radius:5px;display:block}.ai.on{opacity:1}.ai.on img{box-shadow:0 0 0 3px var(--gold)}
 .themes{display:flex;flex-wrap:wrap;gap:8px}.th{border:1px solid #ffffff44;background:#0000;color:#fff;border-radius:12px;padding:6px 11px 6px 6px;display:flex;gap:7px;align-items:center;font:600 13px system-ui;cursor:pointer}.th i{width:20px;height:20px;border-radius:50%;background:var(--c);display:block;border:2px solid #fff}.th.on{border-color:var(--gold);background:#ffffff1a}
-.discord #room-entry,.discord .room-panel{display:none!important}.discord #lobby h1::after{content:' · общий голосовой стол';font-size:14px;color:#9fe7c1;font-weight:500;display:block;margin-top:2px}.discord .mbox{max-height:min(86vh,720px);overflow:auto}.discord .sg{padding:10px 12px;border:1px solid #ffffff18;border-radius:12px;background:#06281b66}.discord .themes,.discord .chips{gap:7px}.discord .th,.discord .chip{min-height:34px}
 .hint{opacity:.7;font-size:13px}
 .bets{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}.bet-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #ffffff33;border-radius:12px;background:#ffffff0f;color:#fff;font:600 14px system-ui;cursor:pointer;text-align:left}.bet-row b{flex:1}.bet-row em{font-style:normal;color:var(--gold)}.bet-row.on{border-color:var(--gold);background:#ffffff22}
 /* табло и финал */
@@ -184,7 +183,7 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 #hand21{position:relative;flex:none;height:calc(var(--hcw)*1.4 + 40px)}#hand21 .card{--cw:var(--hcw);position:absolute;bottom:14px;transform:translateY(var(--y,0px)) rotate(var(--a,0deg))}
 #acts21{display:flex;gap:8px;justify-content:center;flex:none;min-height:48px}#acts21 .btn{flex:1;max-width:150px;padding:11px 6px;font-size:15px}
 </style>
-<link rel="stylesheet" href="/assets/poker.css?v=2"><link rel="stylesheet" href="/assets/desktop.css?v=2"></head><body>
+<link rel="stylesheet" href="/assets/poker.css?v=20"><link rel="stylesheet" href="/assets/desktop.css?v=20"></head><body>
 <div id="menu" class="scr on"><span class="suit" style="left:8%;top:12%"></span><span class="suit" style="right:10%;top:20%;animation-delay:-3s;color:#f55"></span><span class="suit" style="left:14%;bottom:14%;animation-delay:-5s;color:#f55"></span><span class="suit" style="right:12%;bottom:10%;animation-delay:-1s"></span>
 <h1>Дурак</h1><p class="sub">Карточный стол прямо в чате</p>
 <label id="mode-label" for="game-pick">Режим игры</label><div class="seg" id="game-pick" style="width:min(320px,88vw)"></div>
@@ -207,7 +206,7 @@ h1{font:italic 900 clamp(52px,17vw,84px)/1 Georgia,"Times New Roman",serif;margi
 <style>
 </style>
 <div id="emotions" hidden></div>
-<script src="/assets/icons.js?v=1"></script>
+<script src="/assets/icons.js?v=20"></script>
 <script>
 const $=s=>document.querySelector(s),tg=window.Telegram?.WebApp,tgVersion=Number(tg?.version||0);
 tg&&(tg.ready(),tg.expand(),tgVersion>=6.1&&(tg.setHeaderColor?.('#06281b'),tg.setBackgroundColor?.('#06281b')));
@@ -223,13 +222,11 @@ let ws,S=null,previousGame=null,clearTimer=null,beatTimer=null,beatId=null,colle
 const send=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function conn(){ws=new WebSocket(backend.replace(/^http/,'ws'));
- ws.onopen=()=>send({t:'join',session:window.DC?.session,instance:window.DC?.instance,room,bot:botMode,diff:botDiff,deck:36,game:botMode&&myGame()==='21'?'durak':myGame(),initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Гость',back:myBack()});
- // Wait briefly for Discord OAuth so the real nickname and avatar are sent on join.
- ws.onopen=()=>{const wait=window.DCReady||Promise.resolve(null);Promise.race([wait,new Promise(r=>setTimeout(r,2500))]).then(()=>send({t:'join',session:window.DC?.session,instance:window.DC?.instance,voice:window.DC?.voice,room,bot:botMode,diff:botDiff,deck:36,game:botMode&&myGame()==='21'?'durak':myGame(),initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Guest',back:myBack()}))};
+ ws.onopen=()=>send({t:'join',discord:window.IS_DISCORD,session:window.DC?.session,instance:window.DC?.instance,voice:window.DC?.voice,room,bot:botMode,diff:botDiff,deck:36,game:botMode&&myGame()==='21'?'durak':myGame(),initData:tg?.initData||'',gid,name:tg?.initDataUnsafe?.user?.first_name||'Гость',back:myBack()});
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.err){toast(m.err);if(!S){joined=false;show('menu')}return}S=m;render()};
  ws.onclose=()=>{if(joined){toast('Соединение с игрой потеряно');setTimeout(conn,1500)}}}
 const show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));
-function modal(html){$('#mbox').innerHTML=suits(html);$('#modal').classList.add('on')}
+function modal(html){$('#mbox').className='mbox';$('#mbox').innerHTML=suits(html);$('#modal').classList.add('on')}
 let botMode=false,botDiff='normal';
 const savedRoom=localStorage.savedRoom;
 if(savedRoom)$('#resume').hidden=false;
@@ -243,7 +240,7 @@ $('#modal').onclick=e=>{if(e.target.id==='modal')e.currentTarget.classList.remov
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('#mbox button[onclick^="startBot("]');if(!b||!$('#modal').classList.contains('on'))return;const m=b.getAttribute('onclick').match(/startBot\(['"](easy|normal|hard)['"]\)/);if(m){e.preventDefault();startBot(m[1])}});
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('#mbox button[onclick^="chooseExit("]');if(!b||!$('#modal').classList.contains('on'))return;const m=b.getAttribute('onclick').match(/chooseExit\((true|false)\)/);if(m){e.preventDefault();chooseExit(m[1]==='true')}});
 const cleanRoom=v=>String(v||'').replace(/[^\w-]/g,'').slice(0,40);
-const avatar=p=>p.photo?`<img class="av-img" src="${esc(p.photo)}" alt="">`:`<span class="av">${esc((p.name||'?')[0])}</span>`;
+const avatar=p=>p.photo?`<img class="av-img" src="${esc(p.photo)}" data-l="${esc((p.name||'?')[0])}" alt="">`:`<span class="av">${esc((p.name||'?')[0])}</span>`;
 $('#room-code').value=room;
 $('#room-code').addEventListener('input',()=>roomInputChanged=true);
 $('#resume').onclick=()=>{room=cleanRoom(localStorage.savedRoom);botMode=localStorage.savedMode==='bot';botDiff=localStorage.savedDiff||'normal';roomInputChanged=false;$('#room-code').value=room;$('#room-entry').style.display=botMode?'none':'';joined=true;conn()};
@@ -532,26 +529,31 @@ function renderEnd(g,P,me){const e=$('#end');
  $('#again').onclick=()=>send({t:'again'});
  if(loser===me){sfx('lose');rain('clown')}else{sfx('win');confetti()}}
 // ---- настройки ----
-function openSettings(){const box=$('#mbox'),top=box.scrollTop,cur=k=>localStorage[k];
- const chip=(k,v,l,on)=>`<button class="chip ${on?'on':''}" data-k="${k}" data-v="${v}">${l}</button>`;
- modal(`<h3>Настройки</h3>
- <div class="sg"><h4>Рубашка</h4><div class="bgrid">${BACK_NAMES.map((n,i)=>`<div class="bi ${myBack()===i?'on':''}" data-back="${i}"><div class="card back b${i}"></div><span>${n}</span></div>`).join('')}</div></div>
- <div class="sg"><h4>Вид карт</h4><div class="chips">${SKINS.map(([v,l])=>chip('skin',v,l,(cur('skin')||'classic')===v)).join('')}</div></div>
- <div class="sg"><h4>Туз пик</h4><div class="agrid">${ACES.map(([v,l])=>`<div class="ai ${(cur('ace')||'')===v?'on':''}" data-ace="${v}"><img src="${v?`/assets/aces/${v}.webp`:'/assets/cards-webp/spades-ace-of-spades.webp'}" alt=""><span>${l}</span></div>`).join('')}</div></div>
- <div class="sg"><h4>Рука</h4><div class="chips">${chip('fan','fan','Веер',fanMode()==='fan')}${chip('fan','flat','Ровный ряд',fanMode()==='flat')}</div></div>
- <div class="sg"><h4>Размер карт</h4><div class="chips">${chip('size','s','Мелкие',cur('size')==='s')}${chip('size','m','Средние',!cur('size')||cur('size')==='m')}${chip('size','l','Крупные',cur('size')==='l')}</div></div>
- <div class="sg"><h4>Стол</h4><div class="themes">${THEMES.map(([v,l,c])=>`<button class="th ${(cur('theme')||'green')===v?'on':''}" data-k="theme" data-v="${v}" style="--c:${c}"><i></i>${l}</button>`).join('')}</div></div>
- <div class="sg"><h4>Звук и вибрация</h4><div class="chips">${chip('snd','1','Звук вкл',sndOn())}${chip('snd','0','Звук выкл',!sndOn())}${chip('vib','1','Вибрация вкл',cur('vib')!=='0')}${chip('vib','0','Вибрация выкл',cur('vib')==='0')}</div></div>
- <p class="hint">Размер колоды (36 или 52 карты) выбирается в лобби стола.</p><button class="btn" style="width:100%" id="set-done">Готово</button>`);
- box.scrollTop=top;
+let setTab='cards';
+function openSettings(){const box=$('#mbox'),top=box.querySelector('.set-body')?.scrollTop||0,cur=k=>localStorage[k];
+ const seg2=(k,list,val)=>`<div class="pick">${list.map(([v,l])=>`<button class="chip ${val===v?'on':''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+ const row=(title,body)=>`<section class="sg"><h4>${title}</h4>${body}</section>`;
+ const pages={
+  cards:row('Рубашка',`<div class="bgrid">${BACK_NAMES.map((n,i)=>`<button class="bi ${myBack()===i?'on':''}" data-back="${i}"><span class="card back b${i}"></span><span>${n}</span></button>`).join('')}</div>`)
+   +row('Вид карт',seg2('skin',SKINS,cur('skin')||'classic'))
+   +row('Туз пик',`<div class="agrid">${ACES.map(([v,l])=>`<button class="ai ${(cur('ace')||'')===v?'on':''}" data-ace="${v}"><img src="${v?`/assets/aces/${v}.webp`:'/assets/cards-webp/spades-ace-of-spades.webp'}" alt=""><span>${l}</span></button>`).join('')}</div>`),
+  table:row('Сукно',`<div class="themes">${THEMES.map(([v,l,c])=>`<button class="th ${(cur('theme')||'green')===v?'on':''}" data-k="theme" data-v="${v}" style="--c:${c}"><i></i>${l}</button>`).join('')}</div>`)
+   +row('Размер карт',seg2('size',[['s','Мелкие'],['m','Средние'],['l','Крупные']],cur('size')||'m'))
+   +row('Карты в руке',seg2('fan',[['fan','Веер'],['flat','Ровный ряд']],fanMode())),
+  sound:row('Звук',seg2('snd',[['1','Включён'],['0','Выключен']],sndOn()?'1':'0'))
+   +row('Вибрация',seg2('vib',[['1','Включена'],['0','Выключена']],cur('vib')==='0'?'0':'1'))};
+ modal(`<header class="set-head"><h3>Настройки</h3><nav class="tabs">${[['cards','Карты'],['table','Стол'],['sound','Звук']].map(([v,l])=>`<button class="${setTab===v?'on':''}" data-tab="${v}">${l}</button>`).join('')}</nav></header>
+ <div class="set-body">${pages[setTab]}</div><button class="btn" id="set-done">Готово</button>`);
+ box.classList.add('set');box.querySelector('.set-body').scrollTop=top;
  box.onclick=e=>{const t=e.target;if(t.closest('#set-done'))return $('#modal').classList.remove('on');
-  const b=t.closest('[data-back]'),a=t.closest('[data-ace]'),k=t.closest('[data-k]');
-  if(b){localStorage.back=b.dataset.back;send({t:'back',b:+b.dataset.back});applyPrefs();refreshGame()}
+  const tab=t.closest('[data-tab]'),b=t.closest('[data-back]'),a=t.closest('[data-ace]'),k=t.closest('[data-k]');
+  if(tab){setTab=tab.dataset.tab;box.querySelector('.set-body').scrollTop=0}
+  else if(b){localStorage.back=b.dataset.back;send({t:'back',b:+b.dataset.back});applyPrefs();refreshGame()}
   else if(a){a.dataset.ace?localStorage.ace=a.dataset.ace:localStorage.removeItem('ace');refreshGame()}
   else if(k){localStorage[k.dataset.k]=k.dataset.v;applyPrefs();if(k.dataset.k==='snd')sfx('pop');refreshGame()}
-  else return;hap();openSettings()}}
+  else return;e.stopPropagation();hap();openSettings()}}
 $('#bk').onclick=openSettings;$('#cfg-button').onclick=openSettings;
 applyPrefs();pickGame();
 </script>
-<script src="/assets/poker-ui.js?v=2"></script><script src="/assets/extras.js?v=1"></script>
-<script>if(IS_DISCORD)document.write('<script src="/assets/discord.bundle.js?v=1"><\/script>')</script></body></html>
+<script src="/assets/poker-ui.js?v=20"></script><script src="/assets/extras.js?v=20"></script>
+<script>if(IS_DISCORD)document.write('<script src="/assets/discord.bundle.js?v=20"><\/script>')</script></body></html>

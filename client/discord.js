@@ -2,39 +2,37 @@
 // Пересборка: npm run build:discord
 import { DiscordSDK } from '@discord/embedded-app-sdk';
 
-async function boot() {
-  const { clientId } = await (await fetch('/api/config')).json();
-  if (!clientId) throw new Error('На сервере не задан DISCORD_CLIENT_ID');
-  const sdk = new DiscordSDK(clientId);
-  await sdk.ready();
-  const { code } = await sdk.commands.authorize({
-    client_id: clientId, response_type: 'code', state: '', prompt: 'none',
-    // Profile data is enough to join the table. Activity presence is optional
-    // and must not prevent Discord profile authorization.
-    scope: ['identify'],
-  });
-  const res = await fetch('/api/token', {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }),
-  });
-  if (!res.ok) throw new Error('Сервер не смог проверить вход (' + res.status + '). Проверь Client Secret');
-  const { access_token, session, name } = await res.json();
-  await sdk.commands.authenticate({ access_token });
+let sdk, sdkReady;
+const step = async (name, promise, ms) => {
+  let t;
+  try {
+    return await (ms ? Promise.race([promise, new Promise((_, no) => { t = setTimeout(() => no(new Error('нет ответа')), ms); })]) : promise);
+  } catch (e) {
+    throw new Error(name + ': ' + (e?.message || e?.code || e));
+  } finally { clearTimeout(t); }
+};
 
-  let last = '', timer = null, pending = null;
+async function boot() {
+  const { clientId } = await step('настройки сервера', fetch('/api/config').then(r => r.json()), 90000);
+  if (!clientId) throw new Error('на сервере не задан DISCORD_CLIENT_ID');
+  if (!sdk) { sdk = new DiscordSDK(clientId); sdkReady = sdk.ready(); }
+  await step('связь с Discord', sdkReady, 20000);
+  // без тайм-аута: пользователь может долго думать над окном разрешения
+  const { code } = await step('разрешение', sdk.commands.authorize({
+    client_id: clientId, response_type: 'code', state: '', prompt: 'none', scope: ['identify'],
+  }));
+  const res = await step('запрос токена', fetch('/api/token', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }),
+  }), 30000);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.session) throw new Error(`сервер отклонил вход (${res.status} ${data.error || ''})`);
+  await step('подтверждение', sdk.commands.authenticate({ access_token: data.access_token }), 20000);
+
   return {
-    session, name, instance: sdk.instanceId,
+    session: data.session, name: data.name, photo: data.photo, instance: sdk.instanceId,
     voice: sdk.guildId && sdk.channelId ? `${sdk.guildId}:${sdk.channelId}` : '',
     invite: () => sdk.commands.openInviteDialog(),
-    presence(details, state) {
-      const next = details + '|' + state;
-      if (next === last) return;
-      last = next; pending = { details, state };
-      if (timer) return; // Discord ограничивает частоту обновлений
-      timer = setTimeout(() => {
-        timer = null;
-        sdk.commands.setActivity({ activity: { type: 0, ...pending } }).catch(() => {});
-      }, 4000);
-    },
+    presence() {}, // статус требует scope rpc.activities.write, его не запрашиваем
   };
 }
-window.startDiscord(boot());
+window.startDiscord(boot);

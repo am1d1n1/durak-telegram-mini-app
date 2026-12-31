@@ -43,18 +43,17 @@ addEventListener('keydown',e=>{
   KeyT:['#acts [data-a=take]'],KeyR:['#acts [data-a=tr]'],KeyS:['#acts21 [data-a=stand]'],KeyE:['#emotion-button','#emo21','#poker [data-a=emo]']}[e.code];
  if(map&&map.some(press))e.preventDefault()});
 
-window.startDiscord=ready=>{
- window.DCReady=Promise.resolve(ready).catch(()=>null);
+// пока вход не прошёл, играть нельзя: иначе человек попадёт гостем за отдельный стол
+window.startDiscord=boot=>{
  const btns=['#play','#bot-play'].map(s=>$(s)),sub=$('#menu .sub');
- btns.forEach(b=>{if(b)b.disabled=false});
- ready.then(dc=>{window.DC=dc;sub.textContent=`${dc.name}`})
-  .catch(e=>{console.error(e);window.DC=null;sub.textContent='Discord готов'});
+ const retry=document.createElement('button');retry.className='btn alt';retry.textContent='Повторить вход';retry.hidden=true;
+ sub.after(retry);
+ const login=()=>{retry.hidden=true;btns.forEach(b=>b.disabled=true);sub.textContent='Входим в Discord…';
+  boot().then(dc=>{window.DC=dc;btns.forEach(b=>b.disabled=false);
+    sub.innerHTML=`<span class="me-chip">${avatar(dc)}<b>${esc(dc.name)}</b></span>`})
+  .catch(e=>{console.error(e);sub.textContent='Не получилось войти. '+e.message;retry.hidden=false})};
+ retry.onclick=login;login();
 };
-/* legacy handler below is intentionally unreachable after the fast fallback */
-/*
- const btns=['#play','#bot-play'].map(s=>$(s)),sub=$('#menu .sub');
- btns.forEach(b=>b.disabled=true);sub.textContent='Входим в Discord…';
- ready.then(dc=>{window.DC=dc;btns.forEach(b=>b.disabled=false);sub.textContent=`Привет, ${dc.name}! Стол общий для всего голосового канала`})
-  .catch(e=>{console.error(e);sub.textContent='Не получилось войти в Discord. Закрой активность и открой снова';toast(e.message||'Ошибка входа')});
-};*/
+// если аватарка не загрузилась, показываем первую букву ника
+addEventListener('error',e=>{const i=e.target;if(i.matches?.('img.av-img')){const x=document.createElement('span');x.className='av';x.textContent=i.dataset.l||'?';i.replaceWith(x)}},true);
 })();
