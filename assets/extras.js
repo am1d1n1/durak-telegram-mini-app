@@ -44,6 +44,7 @@ addEventListener('keydown',e=>{
  if(map&&map.some(press))e.preventDefault()});
 
 window.startDiscord=ready=>{
+ window.DCReady=Promise.resolve(ready).catch(()=>null);
  const btns=['#play','#bot-play'].map(s=>$(s)),sub=$('#menu .sub');
  btns.forEach(b=>{if(b)b.disabled=false});
  ready.then(dc=>{window.DC=dc;sub.textContent=`${dc.name}`})
