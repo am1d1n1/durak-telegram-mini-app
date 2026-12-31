@@ -138,6 +138,10 @@ body.spectator #status{display:none}
 /* Дурак: тот же овальный стол и глубина, что и у покера. */
 :root.wide #game #mid{display:flex;flex:0 0 390px;width:min(980px,calc(100% - 520px));height:390px;aspect-ratio:auto;align-self:center;margin:8px auto;border-radius:999px;background:radial-gradient(ellipse at 50% 42%,#23a06a,#0f6b45 55%,#083d29);border:12px solid #4a2a16;box-shadow:0 0 0 3px var(--gold),0 0 0 7px #2a160a,inset 0 0 0 2px #f1c46a88,inset 0 0 40px #000a,0 18px 40px #000b}
 :root.wide #game #mid::before{display:none}
+:root.wide #game{--hcw:100px}
+:root.wide #game #mid{flex-basis:330px;height:330px;margin:6px auto}
+:root.wide #game #hand{height:170px}
+:root.wide #game #hand .card{bottom:8px}
 
 /* ===== Discord: лобби и вход ===== */
 html.discord #room-entry,html.discord .room-panel{display:none!important}
