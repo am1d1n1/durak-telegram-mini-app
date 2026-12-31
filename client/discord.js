@@ -9,7 +9,9 @@ async function boot() {
   await sdk.ready();
   const { code } = await sdk.commands.authorize({
     client_id: clientId, response_type: 'code', state: '', prompt: 'none',
-    scope: ['identify', 'rpc.activities.write'],
+    // Profile data is enough to join the table. Activity presence is optional
+    // and must not prevent Discord profile authorization.
+    scope: ['identify'],
   });
   const res = await fetch('/api/token', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }),
