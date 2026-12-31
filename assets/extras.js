@@ -49,7 +49,8 @@ window.startDiscord=boot=>{
  const retry=document.createElement('button');retry.className='btn alt';retry.textContent='Повторить вход';retry.hidden=true;
  sub.after(retry);
  const login=()=>{retry.hidden=true;btns.forEach(b=>b.disabled=true);sub.textContent='Входим в Discord…';
-  boot().then(dc=>{window.DC=dc;btns.forEach(b=>b.disabled=false);
+  window.DCReady=boot();
+  window.DCReady.then(dc=>{window.DC=dc;btns.forEach(b=>b.disabled=false);
     sub.innerHTML=`<span class="me-chip">${avatar(dc)}<b>${esc(dc.name)}</b></span>`})
   .catch(e=>{console.error(e);sub.textContent='Не получилось войти. '+e.message;retry.hidden=false})};
  retry.onclick=login;login();
