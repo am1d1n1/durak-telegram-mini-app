@@ -258,7 +258,16 @@ function renderLobby(){const L=S.lobby,host=L.host===S.me;sel=null;resetGameDom(
  if(c.game==='21'){const rows=Object.values(S.score21||{}).sort((a,b)=>b.win-a.win);$('#score-panel').hidden=!rows.length;$('#score').innerHTML=`<div class="sc"><div class="sc-h">Табло 21</div>${rows.map(r=>`<div class="sc-r"><b>${esc(r.name)}</b><span>${em('trophy')}${r.win}</span><span class="g">${r.games} игр</span></div>`).join('')}</div>`}
  const botLobby=!!L.botRoom,is21=c.game==='21',pk=c.game==='poker';
  const bj=is21&&c.mode==='bj',vis=(id,on)=>$(id).style.display=on?'':'none';
+ // В лобби не смешиваем настройки режимов: игру выбирают до создания стола.
+ vis('#s-game',false);
+ vis('#s-tr',!is21&&!pk);vis('#s-thr',!is21&&!pk);
+ vis('#s-mode',is21);vis('#s-deck',!pk&&(!is21||!bj));
+ vis('#s-open',is21&&!bj);vis('#s-gold',is21&&!bj);vis('#s-target',is21&&!bj);
+ vis('#s-bet',bj||pk);vis('#s-sec',true);
  vis('#s-tr',!is21&&!pk);vis('#s-thr',!is21&&!pk);vis('#s-game',!is21);vis('#s-mode',is21);vis('#s-deck',!bj&&!pk);vis('#s-open',is21&&!bj);vis('#s-gold',is21&&!bj);vis('#s-target',is21&&!bj);vis('#s-bet',bj||pk);vis('#s-sec',is21||pk);
+ // Финальная маска после базовой совместимости со старой конфигурацией.
+ vis('#s-game',false);vis('#s-tr',!is21&&!pk);vis('#s-thr',!is21&&!pk);vis('#s-mode',is21);
+ vis('#s-deck',!pk&&(!is21||!bj));vis('#s-open',is21&&!bj);vis('#s-gold',is21&&!bj);vis('#s-target',is21&&!bj);vis('#s-bet',bj||pk);vis('#s-sec',true);
  seg('#s-mode',[['ochko','21 очко'],['bj','Блэкджек']],c.mode,v=>send({t:'cfg',mode:v}),host);
  seg('#s-target',[[0,'Без серии'],[3,'До 3 побед'],[5,'До 5']],c.target,v=>send({t:'cfg',target:v}),host);
  seg('#s-bet',[[10,pk?'Блайнды 5/10':'Ставка 10'],[50,pk?'25/50':'50'],[100,pk?'50/100':'100']],c.bet,v=>send({t:'cfg',bet:v}),host);
