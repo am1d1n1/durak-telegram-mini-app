@@ -87,14 +87,36 @@ export function viewPoker(R,me){const g=R.g,open=id=>id===me||g.over||g.show&&!g
   hole:map(id=>open(id)?g.hole[id]:[null,null]),folded:g.folded,last:g.last,wins:g.wins,cur:g.cur,minTo:g.cur+g.raise,canRaise:!g.acted.includes(me),
   made:map(id=>g.made[id]?.name||g.made[id]),win5:g.over?Object.keys(g.wins).flatMap(id=>g.made[id]?.hand||[]):[],my:g.hole[me]?best([...g.hole[me],...g.board])?.name:null,myHint:g.hole[me]?comboHint([...g.hole[me],...g.board]):null}}
 
+function botRead(hole,board){
+ const all=[...hole,...board],made=best(all),counts={};all.forEach(c=>counts[c.r]=(counts[c.r]||0)+1);
+ const pairs=Object.entries(counts).filter(([,n])=>n>=2).map(([r])=>+r).sort((a,b)=>b-a);
+ const pocket=hole[0].r===hole[1].r, boardRanks=new Set(board.map(c=>c.r));
+ const pairFromHand=pairs.some(r=>hole.some(c=>c.r===r));
+ const suits={};all.forEach(c=>suits[c.s]=(suits[c.s]||0)+1);
+ const flushDraw=Object.values(suits).some(n=>n>=4)&&!made?.name?.includes('Р¤Р»РµС€');
+ const ranks=[...new Set(all.map(c=>c.r))].sort((a,b)=>a-b),straightDraw=ranks.some((r,i)=>ranks.slice(i,i+4).length===4&&ranks.slice(i,i+4).every((x,j)=>x===r+j))||(ranks.includes(14)&&[2,3,4,5].every(r=>ranks.includes(r)));
+ let strength=.18,cat=made?Math.floor(made.v/15**5):0;
+ if(cat)strength=[.16,.48,.64,.78,.87,.91,.97,.99,1][cat];
+ else if(pocket)strength=hole[0].r>=12?.72:hole[0].r>=10?.64:hole[0].r>=7?.56:.43;
+ else {const hi=Math.max(hole[0].r,hole[1].r),gap=Math.abs(hole[0].r-hole[1].r);strength=(hi>=14?.48:hi>=12?.38:hi>=10?.29:.2)+(hole[0].s===hole[1].s?.08:0)+(gap<=2?.08:0)}
+ if(cat===1){const pairRank=pairs[0]||0,top=Math.max(...board.map(c=>c.r),0);if(pairFromHand)strength+=(pairRank>=top?.14:.03);else strength-=.12}
+ if(flushDraw)strength+=.13;if(straightDraw)strength+=.11;
+ if(board.length>=3&&boardRanks.size<board.length)strength-=.03;
+ return{made,cat,pocket,pairFromHand,flushDraw,straightDraw,strength:Math.min(1,strength)}
+}
+
 export function botPoker(R,push){const g=R.g,id=g?.turn,p=R.players.find(x=>x.id===id);
  if(!p?.bot||R.botTimer)return;
  R.botTimer=setTimeout(()=>{R.botTimer=null;if(R.g!==g||g.turn!==id)return push(R);
-  const [a,b]=g.hole[id],made=best([...g.hole[id],...g.board]),cat=made?Math.floor(made.v/15**5):0,power=[.08,.34,.48,.62,.72,.8,.9,.96,1];
-  let s=made?power[cat]:(a.r+b.r)/40+(a.r===b.r?.28:0)+(a.s===b.s?.07:0)+(Math.abs(a.r-b.r)<=2?.04:0);
-  if(cat===1&&a.r===b.r)s+=.16;
-  s+=(Math.random()-.5)*(p.diff==='easy'?.18:p.diff==='hard'?.05:.1);
-  const owe=Math.max(0,g.cur-g.in[id]),pot=g.order.reduce((t,x)=>t+g.total[x],0),pressure=owe/Math.max(1,owe+pot),before=g.turn;
-  if(s>.78&&!g.acted.includes(id)){actPoker(R,id,{t:'raise',to:Math.max(g.cur+g.raise,Math.min(g.in[id]+g.stack[id],g.cur+Math.max(g.raise,Math.floor(pot*.6))))},push)}
-  if(g.turn===id&&before===id){const threshold=.3+pressure*.42+(p.diff==='easy'?.08:p.diff==='hard'?-.04:0);actPoker(R,id,{t:!owe?'check':s>=threshold?'call':'fold'},push)}
+  const read=botRead(g.hole[id],g.board),s=read.strength+(Math.random()-.5)*(p.diff==='easy'?.14:p.diff==='hard'?.035:.07);
+  const owe=Math.max(0,g.cur-g.in[id]),pot=g.order.reduce((t,x)=>t+g.total[x],0),price=owe/Math.max(1,pot+owe),canRaise=!g.acted.includes(id),max=g.in[id]+g.stack[id];
+  const strong=read.cat>=2||read.strength>=.76,goodPair=read.pocket||(read.cat===1&&read.pairFromHand),draw=read.flushDraw||read.straightDraw;
+  if(!owe){
+   if(canRaise&&strong){const to=Math.min(max,g.cur+Math.max(g.raise,Math.floor(Math.max(pot,g.cfg.bet)*.55)));if(to>g.cur)actPoker(R,id,{t:'raise',to},push);else actPoker(R,id,{t:'check'},push)}
+   else actPoker(R,id,{t:'check'},push);
+  }else{
+   const foldLine=.42+price*.75-(goodPair?.16:0)-(draw?.09:0)-(p.diff==='hard'?.06:0)+(p.diff==='easy'?.07:0);
+   if(canRaise&&strong&&s>.88&&price<.28){const to=Math.min(max,g.cur+Math.max(g.raise,Math.floor(Math.max(pot,g.cfg.bet)*.5)));if(to>g.cur){actPoker(R,id,{t:'raise',to},push);push(R);return botPoker(R,push)}}
+   actPoker(R,id,{t:s>=foldLine?'call':'fold'},push);
+  }
   push(R);botPoker(R,push)},900)}
